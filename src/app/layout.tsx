@@ -1,7 +1,9 @@
 import {
   CinzelDecorativeFont,
   CinzelFont,
+  InterFont,
   LoraFont,
+  MontserratFont,
   OZWizard,
 } from '@/lib/font';
 import type { Metadata } from 'next';
@@ -22,7 +24,7 @@ export default function RootLayout({
   return (
     <html lang="id">
       <body
-        className={`${LoraFont.variable} ${CinzelFont.variable} ${CinzelDecorativeFont.variable} ${OZWizard.variable} font-Lora antialiased`}
+        className={`${LoraFont.variable} ${CinzelFont.variable} ${CinzelDecorativeFont.variable} ${OZWizard.variable} ${MontserratFont.variable} ${InterFont.variable} font-Lora antialiased`}
       >
         <Providers>{children}</Providers>
       </body>

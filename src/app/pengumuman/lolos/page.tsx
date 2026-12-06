@@ -1,17 +1,32 @@
-import Typography from '@/components/Typography';
+import { ResultView } from '@/components/pengumuman/hasil/ResultView';
+import { cariPesertaByNomor } from '@/lib/mock-pengumuman';
+import { redirect } from 'next/navigation';
 
-export default function PengumumanLolosPage() {
-  return (
-    <main className="bg-gradient-pengumuman-lolos flex min-h-screen items-center justify-center p-6">
-      <Typography
-        as="h1"
-        font="Cinzel"
-        variant="h5"
-        weight="bold"
-        className="text-neutral-main"
-      >
-        Pengumuman Lolos
-      </Typography>
-    </main>
-  );
+interface PengumumanLolosPageProps {
+  searchParams: Promise<{ no?: string | string[] }>;
+}
+
+export default async function PengumumanLolosPage({
+  searchParams,
+}: PengumumanLolosPageProps) {
+  const { no } = await searchParams;
+  const nomor = Array.isArray(no) ? no[0] : no;
+
+  if (!nomor) {
+    redirect('/pengumuman');
+  }
+
+  const peserta = cariPesertaByNomor(nomor);
+
+  if (!peserta) {
+    redirect('/pengumuman');
+  }
+
+  if (peserta.status !== 'lolos') {
+    redirect(
+      `/pengumuman/gagal?no=${encodeURIComponent(peserta.nomorPeserta)}`,
+    );
+  }
+
+  return <ResultView status="lolos" peserta={peserta} />;
 }

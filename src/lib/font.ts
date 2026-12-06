@@ -1,5 +1,19 @@
-import { Cinzel_Decorative } from 'next/font/google';
+import { Cinzel_Decorative, Inter, Montserrat } from 'next/font/google';
 import localFont from 'next/font/local';
+
+export const MontserratFont = Montserrat({
+  subsets: ['latin'],
+  weight: ['600', '700', '800', '900'],
+  variable: '--font-montserrat',
+  display: 'swap',
+});
+
+export const InterFont = Inter({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-inter',
+  display: 'swap',
+});
 
 export const OZWizard = localFont({
   src: [

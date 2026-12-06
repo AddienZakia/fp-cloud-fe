@@ -64,11 +64,22 @@
   --color-accent-mission-blue: #244d80;
   --color-accent-registrasi-brown: #9a3b3b;
 
+  /* OMITS Pengumuman Theme */
+  --color-omits-bg: #f5f5f3;
+  --color-omits-ink: #141414;
+  --color-omits-orange: #f25c14;
+  --color-omits-orange-hover: #dc4e0b;
+  --color-omits-peach: #fde8dd;
+  --color-omits-border: #e6e5e1;
+  --color-omits-muted: #737373;
+
   /* Fonts */
   --font-Lora: var(--font-Lora);
   --font-Cinzel: var(--font-Cinzel);
   --font-CinzelDecorative: var(--font-CinzelDecorative);
   --font-OZWizard: var(--font-OZWizard);
+  --font-montserrat: var(--font-montserrat);
+  --font-inter: var(--font-inter);
 
   /* Radius Scale (DESIGN.MD) */
   --radius-sm: 4px;

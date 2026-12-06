@@ -1,11 +1,21 @@
-import Typography from '@/components/Typography';
+import { FaqAccordion } from '@/components/pengumuman/FaqAccordion';
+import { Footer } from '@/components/pengumuman/Footer';
+import { HeroPengumuman } from '@/components/pengumuman/HeroPengumuman';
+import { JadwalTahapan } from '@/components/pengumuman/JadwalTahapan';
+import { Navbar } from '@/components/pengumuman/Navbar';
+import { PanduanCepat } from '@/components/pengumuman/PanduanCepat';
 
 export default function PengumumanPage() {
   return (
-    <main className="bg-gradient-pengumuman-form flex min-h-screen items-center justify-center p-6">
-      <Typography as="h1" font="Cinzel" variant="h5" weight="bold">
-        Pengumuman
-      </Typography>
-    </main>
+    <div className="flex min-h-screen flex-col">
+      <Navbar />
+      <main className="flex-1">
+        <HeroPengumuman />
+        <JadwalTahapan />
+        <PanduanCepat />
+        <FaqAccordion />
+      </main>
+      <Footer variant="main" />
+    </div>
   );
 }
