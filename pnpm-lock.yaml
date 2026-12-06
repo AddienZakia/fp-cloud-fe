@@ -47,9 +47,12 @@ importers:
       '@radix-ui/react-tooltip':
         specifier: ^1.2.8
         version: 1.4.2(@types/react-dom@18.3.7(@types/react@18.3.32))(@types/react@18.3.32)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@tanstack/react-query':
+        specifier: ^5.108.5
+        version: 5.108.5(@types/react@18.3.32)(react@19.3.1)
       axios:
         specifier: ^1.8.2
-        version: 1.22.0
+        version: 1.22.0(debug@4.4.3)
       class-variance-authority:
         specifier: ^0.7.1
         version: 0.7.1
@@ -1116,6 +1119,18 @@ packages:
 
   '@tailwindcss/postcss@4.3.5':
     resolution: {integrity: sha512-FAV37Tlx9wBiT/hkfgVD0Q6CWsP2oUX3lf28nrfjW8+ksILjnpuFulUqWDfNR4/ZiEHHDRBX8DUTzD1Rys687A==}
+
+  '@tanstack/query-core@5.108.5':
+    resolution: {integrity: sha512-jdRxvdXnM+BnmwRtKUjeSeML/Tqi/Nwe4tzMe9OtnQAZNGDe3fi2W2OeC3Tj1v77o5BtOEJQgjMKXVz+OOxKFQ==}
+
+  '@tanstack/react-query@5.108.5':
+    resolution: {integrity: sha512-LdEDnALG7eaWKJ0qkkdU9RsT7DCsy4p4yepOsGbXETfiwI/mXQej3kwuFBQNDN5iJSC8gpmJB+JBI7nhCPooeg==}
+    peerDependencies:
+      '@types/react': ^18 || ^19
+      react: ^18 || ^19
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
 
   '@types/conventional-commits-parser@5.0.2':
     resolution: {integrity: sha512-BgT2szDXnVypgpNxOK8aL5SGjUdaQbC++WZNjF1Qge3Og2+zhHj+RWhmehLhYyvQwqAmvezruVfOf8+3m74W+g==}
@@ -3010,6 +3025,15 @@ snapshots:
       postcss: 8.5.34
       tailwindcss: 4.3.5
 
+  '@tanstack/query-core@5.108.5': {}
+
+  '@tanstack/react-query@5.108.5(@types/react@18.3.32)(react@19.3.1)':
+    dependencies:
+      '@tanstack/query-core': 5.108.5
+      react: 19.3.1
+    optionalDependencies:
+      '@types/react': 18.3.32
+
   '@types/conventional-commits-parser@5.0.2':
     dependencies:
       '@types/node': 20.19.43
@@ -3067,9 +3091,9 @@ snapshots:
 
   asynckit@0.4.0: {}
 
-  axios@1.22.0:
+  axios@1.22.0(debug@4.4.3):
     dependencies:
-      follow-redirects: 1.16.3
+      follow-redirects: 1.16.3(debug@4.4.3)
       form-data: 4.0.6
       https-proxy-agent: 5.0.1
     transitivePeerDependencies:
@@ -3260,7 +3284,9 @@ snapshots:
       path-exists: 5.0.0
       unicorn-magic: 0.1.0
 
-  follow-redirects@1.16.3: {}
+  follow-redirects@1.16.3(debug@4.4.3):
+    optionalDependencies:
+      debug: 4.4.3
 
   form-data@4.0.6:
     dependencies:

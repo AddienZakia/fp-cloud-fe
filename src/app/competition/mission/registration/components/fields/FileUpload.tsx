@@ -1,8 +1,11 @@
 'use client';
 
+import { useUploadFile } from '@/hooks/files/use-upload-file';
 import { cn } from '@/lib/utils';
-import { ArrowUp, Check, X } from 'lucide-react';
+import type { APIResponseError } from '@/types/api';
+import { ArrowUp, Check, Loader2, X } from 'lucide-react';
 import { useRef, useState } from 'react';
+import { toast } from 'sonner';
 import type { FileMetadata } from '../../types';
 
 const MAX_SIZE_BYTES = 3 * 1024 * 1024;
@@ -34,8 +37,9 @@ export function FileUpload({
 }: FileUploadProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [localError, setLocalError] = useState<string | null>(null);
+  const uploadMutation = useUploadFile();
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
@@ -52,14 +56,29 @@ export function FileUpload({
     }
 
     setLocalError(null);
-    onChange({
-      name: file.name,
-      size: file.size,
-      type: file.type,
-    });
+
+    try {
+      const uploaded = await uploadMutation.mutateAsync(file);
+      onChange({
+        name: file.name,
+        size: file.size,
+        type: file.type,
+        key: uploaded.key,
+      });
+      toast.success('Berkas berhasil diunggah.');
+    } catch (err) {
+      const apiErr = err as APIResponseError;
+      const msg =
+        apiErr?.response?.data?.message ||
+        'Gagal mengunggah berkas. Pastikan Anda sudah login dan server aktif.';
+      setLocalError(msg);
+      toast.error(msg);
+      e.target.value = '';
+    }
   };
 
   const displayError = localError || error;
+  const isUploading = uploadMutation.isPending;
 
   return (
     <div>
@@ -69,6 +88,7 @@ export function FileUpload({
         type="file"
         accept=".jpg,.jpeg,.png,.pdf"
         onChange={handleFileChange}
+        disabled={isUploading}
         className="sr-only"
         aria-invalid={Boolean(displayError)}
         aria-describedby={displayError ? `${id}-error` : undefined}
@@ -77,9 +97,9 @@ export function FileUpload({
       <div
         role="button"
         tabIndex={0}
-        onClick={() => inputRef.current?.click()}
+        onClick={() => !isUploading && inputRef.current?.click()}
         onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
+          if ((e.key === 'Enter' || e.key === ' ') && !isUploading) {
             e.preventDefault();
             inputRef.current?.click();
           }
@@ -101,7 +121,9 @@ export function FileUpload({
             )}
             aria-hidden="true"
           >
-            {value ? (
+            {isUploading ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : value ? (
               <Check className="h-4 w-4 stroke-[2.5]" />
             ) : (
               <ArrowUp className="h-4 w-4 stroke-[2.25]" />
@@ -110,7 +132,11 @@ export function FileUpload({
 
           <div className="min-w-0">
             <p className="truncate text-[13px] font-bold text-[#141414]">
-              {value ? value.name : title}
+              {isUploading
+                ? 'Mengunggah berkas...'
+                : value
+                  ? value.name
+                  : title}
             </p>
             <p className="mt-0.5 text-[11px] text-[#737373]">
               {value

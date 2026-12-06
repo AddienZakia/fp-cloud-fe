@@ -1,24 +1,26 @@
+import type { ParticipantData } from '@/types/omits';
+
 export type StatusVerifikasi = 'terverifikasi' | 'menunggu';
 
 export interface PesertaPenyisihan {
+  id: number;
   nomorPeserta: string;
   nama: string;
   inisial: string;
+  email: string;
+  telepon: string;
+  studentId: string;
   sekolah: string;
   region: string;
   jenjang: string;
-  ruangUjian: string;
   status: StatusVerifikasi;
   teregistrasi: boolean;
-  waktuRegistrasi?: string;
   tahap: string;
-  syaratTerpenuhi: boolean;
-  catatan?: string;
+  raw: ParticipantData;
 }
 
 export interface AktivitasVerifikasi {
   id: string;
-  waktu: string;
   inisial: string;
   namaSingkat: string;
   nomorPeserta: string;

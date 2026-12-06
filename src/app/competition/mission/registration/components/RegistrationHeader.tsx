@@ -1,13 +1,24 @@
-import { ChevronDown } from 'lucide-react';
+'use client';
+
+import { useGetMe } from '@/hooks/users/use-get-me';
 import Link from 'next/link';
 
 export function RegistrationHeader() {
+  const { data: me } = useGetMe();
+  const initials = me?.name
+    ? me.name
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((p) => p[0]?.toUpperCase() || '')
+        .join('')
+    : '';
+
   return (
     <header className="mx-auto w-full max-w-[1120px] px-4 pt-4 sm:px-6 lg:pt-6">
       <div className="flex h-16 items-center justify-between rounded-2xl border border-[#E6E5E1] bg-white px-4 shadow-[0_2px_10px_rgba(17,17,17,0.03)] sm:px-6">
         <div className="flex items-center gap-3">
           <Link
-            href="/"
+            href="/pengumuman"
             className="inline-flex items-center gap-2.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F26B1D]"
           >
             <span
@@ -36,26 +47,23 @@ export function RegistrationHeader() {
           </span>
         </div>
 
-        <div className="hidden items-center gap-2 rounded-full border border-[#E6E5E1] bg-[#FAFAF8] px-3.5 py-1.5 text-[12px] font-medium text-[#141414] lg:inline-flex">
-          <span
-            className="h-2 w-2 rounded-full bg-[#22C55E]"
-            aria-hidden="true"
-          />
-          <span>Bantuan 24/7</span>
-        </div>
-
-        <div className="flex items-center gap-2.5">
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#FDE9DD] text-[11px] font-bold text-[#F26B1D]">
-            NR
-          </span>
-          <span className="hidden text-[13px] font-semibold text-[#141414] lg:inline">
-            Nadia Putri
-          </span>
-          <ChevronDown
-            className="hidden h-4 w-4 text-[#737373] lg:inline"
-            aria-hidden="true"
-          />
-        </div>
+        {me ? (
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#FDE9DD] text-[11px] font-bold text-[#F26B1D]">
+              {initials || 'US'}
+            </span>
+            <span className="hidden text-[13px] font-semibold text-[#141414] lg:inline">
+              {me.name}
+            </span>
+          </div>
+        ) : (
+          <Link
+            href="/auth"
+            className="rounded-full bg-[#141414] px-4 py-2 text-[12px] font-semibold text-white transition-colors hover:bg-[#2A2A2A]"
+          >
+            Masuk
+          </Link>
+        )}
       </div>
     </header>
   );

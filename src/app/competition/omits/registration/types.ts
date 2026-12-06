@@ -1,6 +1,7 @@
 export type WizardStep = 1 | 2 | 3;
 
 export type RegistrationScheme = 'bundle' | 'individu';
+export type OmitsSubType = 'SD' | 'SMP' | 'SMA';
 
 export type SubSectionId =
   | 'pendaftar'
@@ -11,46 +12,36 @@ export type SubSectionId =
   | 'participant-5'
   | 'payment';
 
-export type PaymentMethodId = 'va' | 'qris' | 'ewallet';
+export type PaymentMethodId = 'VA' | 'QRIS';
 
 export interface FileMetadata {
   name: string;
   size: number;
   type: string;
+  key?: string;
 }
 
 export interface PendaftarData {
   skema: RegistrationScheme;
-  namaLengkap: string;
-  email: string;
-  noWhatsapp: string;
   sekolah: string;
-  provinsi: string;
-  kota: string;
+  alamatSekolah: string;
   kodePos: string;
-  jenjang: string;
-  buktiIdentitas: FileMetadata | null;
+  jenjang: OmitsSubType | '';
   setujuSyarat: boolean;
 }
 
 export interface ParticipantData {
   namaLengkap: string;
   nisn: string;
-  jenjang: string;
-  kelas: string;
-  tanggalLahir: string;
-  jenisKelamin: string;
   email: string;
   noWhatsapp: string;
+  noWali: string;
   buktiNisn: FileMetadata | null;
   setujuSyarat: boolean;
 }
 
 export interface PaymentData {
   metode: PaymentMethodId;
-  kodePromo: string;
-  promoApplied: boolean;
-  buktiPembayaran: FileMetadata | null;
   setujuPernyataan: boolean;
 }
 

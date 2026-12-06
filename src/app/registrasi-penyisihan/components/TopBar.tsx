@@ -1,6 +1,7 @@
 'use client';
 
 import { BrandLogo } from '@/components/pengumuman/BrandLogo';
+import { useGetMe } from '@/hooks/users/use-get-me';
 import { Bell, ChevronDown, Search } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -15,6 +16,14 @@ export function TopBar({
   onFocusSearch,
   pendingCount,
 }: TopBarProps) {
+  const { data: me } = useGetMe();
+  const displayName = me?.name || 'Admin Panitia';
+  const displaySub = me?.email || 'Panitia';
+  const initials = displayName
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() || '')
+    .join('');
   return (
     <header className="border-b border-[#EAEAE6] bg-white lg:bg-[#F5F5F3]/95 lg:backdrop-blur-sm">
       <div className="mx-auto flex h-16 max-w-[1180px] items-center justify-between gap-4 px-5 sm:px-8">
@@ -91,14 +100,14 @@ export function TopBar({
 
           <div className="flex items-center gap-2.5 rounded-full py-1 lg:ml-1 lg:pr-2 lg:pl-1">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#FDE8DD] text-[11px] font-bold text-[#D95314]">
-              AP
+              {initials || 'AP'}
             </span>
             <div className="hidden text-left lg:block">
               <p className="text-[12px] leading-tight font-bold text-[#141414]">
-                Admin Panitia
+                {displayName}
               </p>
               <p className="text-[10px] leading-tight font-medium text-[#8A8A86]">
-                Super admin
+                {displaySub}
               </p>
             </div>
             <ChevronDown

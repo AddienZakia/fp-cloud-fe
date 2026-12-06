@@ -1,8 +1,8 @@
 'use client';
 
-import type { StatusKelolosan } from '@/lib/mock-pengumuman';
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
+import type { StatusKelolosan } from './HasilHero';
 
 interface ContactStripProps {
   status: StatusKelolosan;
@@ -39,14 +39,11 @@ export function ContactStrip({ status }: ContactStripProps) {
           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
       ) : (
-        /* TODO: sambungkan ke tautan WhatsApp resmi panitia */
         <Link
-          href="https://wa.me/6281234567890"
-          target="_blank"
-          rel="noopener noreferrer"
+          href="/pengumuman"
           className="inline-flex w-full items-center justify-between rounded-full border border-[#E6E5E1] bg-white py-2.5 pr-4 pl-6 text-[13px] font-semibold text-[#141414] transition-colors hover:bg-[#F5F5F3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F25C14] lg:w-auto lg:justify-center lg:gap-2 lg:px-5 lg:py-2"
         >
-          <span>Hubungi Panitia</span>
+          <span>Cek Peserta Lain</span>
           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
         </Link>
       )}

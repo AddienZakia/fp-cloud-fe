@@ -1,7 +1,8 @@
-import type { StatusKelolosan } from '@/lib/mock-pengumuman';
 import { cn } from '@/lib/utils';
+import type { AnnouncementData } from '@/types/omits';
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
+import type { StatusKelolosan } from './HasilHero';
 
 interface ActionButtonConfig {
   label: string;
@@ -12,56 +13,8 @@ interface ActionButtonConfig {
 
 interface HasilActionsProps {
   status: StatusKelolosan;
+  peserta: AnnouncementData;
 }
-
-const ACTIONS_CONFIG: Record<
-  StatusKelolosan,
-  {
-    footnote: string;
-    buttons: ActionButtonConfig[];
-  }
-> = {
-  lolos: {
-    footnote: 'SK pengumuman diterbitkan 14 Nov 2026 · 10.00 WIB.',
-    buttons: [
-      {
-        label: 'Gabung Grup WA',
-        // TODO: sambungkan ke URL grup WhatsApp finalis asli
-        href: 'https://wa.me/6281234567890',
-        tone: 'orange',
-        external: true,
-      },
-      {
-        label: 'Lihat Nilai',
-        // TODO: sambungkan ke URL/API rincian nilai asli
-        href: '#rincian-nilai',
-        tone: 'outline',
-      },
-      {
-        label: 'SK Pengumuman',
-        // TODO: sambungkan ke URL/API unduh SK pengumuman asli
-        href: '#sk-pengumuman',
-        tone: 'dark',
-      },
-    ],
-  },
-  gagal: {
-    footnote: 'Hasil semi final bersifat final dan tidak dapat diubah.',
-    buttons: [
-      {
-        label: 'Lihat Nilai',
-        // TODO: sambungkan ke URL/API rincian nilai asli
-        href: '#rincian-nilai',
-        tone: 'orange',
-      },
-      {
-        label: 'Kembali ke Pengumuman',
-        href: '/pengumuman',
-        tone: 'outline',
-      },
-    ],
-  },
-};
 
 const TONE_CLASS: Record<ActionButtonConfig['tone'], string> = {
   orange:
@@ -77,17 +30,53 @@ const CIRCLE_ARROW_CLASS: Record<ActionButtonConfig['tone'], string> = {
   dark: 'bg-white/15 text-white',
 };
 
-export function HasilActions({ status }: HasilActionsProps) {
-  const config = ACTIONS_CONFIG[status];
+export function HasilActions({ status, peserta }: HasilActionsProps) {
+  const isLolos = status === 'lolos';
+  const buttons: ActionButtonConfig[] = [];
+
+  if (isLolos && peserta.group_semi_final) {
+    buttons.push({
+      label: 'Gabung Grup WA',
+      href: peserta.group_semi_final,
+      tone: 'orange',
+      external: true,
+    });
+  }
+
+  if (peserta.score_link) {
+    buttons.push({
+      label: 'Lihat Nilai',
+      href: peserta.score_link,
+      tone: isLolos ? 'outline' : 'orange',
+      external: true,
+    });
+  }
+
+  if (isLolos && peserta.sk_link) {
+    buttons.push({
+      label: 'SK Pengumuman',
+      href: peserta.sk_link,
+      tone: 'dark',
+      external: true,
+    });
+  }
+
+  if (!isLolos) {
+    buttons.push({
+      label: 'Kembali ke Pengumuman',
+      href: '/pengumuman',
+      tone: 'outline',
+    });
+  }
 
   return (
     <div className="flex flex-col-reverse gap-4 px-6 pb-6 sm:px-8 sm:pb-8 lg:flex-row lg:items-center lg:justify-between lg:border-t lg:border-[#EFEFEA] lg:px-10 lg:py-5 print:hidden">
       <p className="text-center text-[11px] text-[#8A8A86] lg:text-left lg:text-[12px]">
-        {config.footnote}
+        Hasil resmi pengumuman semi final OMITS 19th.
       </p>
 
       <div className="flex flex-col gap-2.5 lg:flex-row lg:flex-wrap lg:items-center lg:gap-3">
-        {config.buttons.map((btn) => (
+        {buttons.map((btn) => (
           <Link
             key={btn.label}
             href={btn.href}

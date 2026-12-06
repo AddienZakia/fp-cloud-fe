@@ -8,8 +8,8 @@ export function PageHeading() {
         aria-label="Breadcrumb"
         className="flex items-center gap-1.5 text-[12px] text-[#737373]"
       >
-        <Link href="/" className="hover:text-[#141414]">
-          Kompetisi
+        <Link href="/pengumuman" className="hover:text-[#141414]">
+          Pengumuman
         </Link>
         <ChevronRight
           className="h-3.5 w-3.5 text-[#A3A39E]"

@@ -30,7 +30,7 @@ const useAuthStore = create<AuthState>()(
         });
 
         removeToken();
-        window.location.href = '/auth/login';
+        window.location.href = '/auth';
       },
 
       stopLoading: () => set({ isLoading: false }),

@@ -1,11 +1,11 @@
 import { Footer } from '@/components/pengumuman/Footer';
 import { Navbar } from '@/components/pengumuman/Navbar';
-import type { PesertaPengumuman, StatusKelolosan } from '@/lib/mock-pengumuman';
+import type { AnnouncementData } from '@/types/omits';
 import { Breadcrumb } from './Breadcrumb';
 import { ContactStrip } from './ContactStrip';
 import { HasilActions } from './HasilActions';
 import { HasilHeaderMobile } from './HasilHeaderMobile';
-import { HasilHero } from './HasilHero';
+import { HasilHero, type StatusKelolosan } from './HasilHero';
 import { LangkahBerikutnya } from './LangkahBerikutnya';
 import { ParticipantInfo } from './ParticipantInfo';
 import { ScoreCard } from './ScoreCard';
@@ -13,7 +13,7 @@ import { SideNoteCard } from './SideNoteCard';
 
 interface ResultViewProps {
   status: StatusKelolosan;
-  peserta: PesertaPengumuman;
+  peserta: AnnouncementData;
 }
 
 export function ResultView({ status, peserta }: ResultViewProps) {
@@ -33,8 +33,8 @@ export function ResultView({ status, peserta }: ResultViewProps) {
         >
           <HasilHero
             status={status}
-            peringkat={peserta.peringkat}
-            totalPeserta={peserta.totalPeserta}
+            type={peserta.type}
+            subType={peserta.sub_type}
           />
 
           <div className="p-6 sm:p-8 lg:px-10 lg:py-9">
@@ -42,13 +42,13 @@ export function ResultView({ status, peserta }: ResultViewProps) {
               <ParticipantInfo peserta={peserta} />
 
               <div className="space-y-3.5">
-                <ScoreCard skor={peserta.skor} status={status} />
+                <ScoreCard scoreLink={peserta.score_link} status={status} />
                 <SideNoteCard status={status} />
               </div>
             </div>
           </div>
 
-          <HasilActions status={status} />
+          <HasilActions status={status} peserta={peserta} />
         </section>
 
         <LangkahBerikutnya status={status} />

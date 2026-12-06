@@ -2,7 +2,6 @@ export interface User {
   id: number;
   name: string;
   email: string;
-  password: string;
   role: string; // admin | user
   is_verified: boolean;
   created_at?: string;

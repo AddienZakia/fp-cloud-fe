@@ -1,0 +1,31 @@
+# Dependencies & build artifacts
+node_modules
+.next
+out
+build
+coverage
+tsconfig.tsbuildinfo
+
+# Version control & local tooling
+.git
+.gitignore
+.husky
+.vscode
+
+# Local environment files (never bake secrets into Docker image)
+.env
+.env.*
+!.env.example
+
+# Logs & OS files
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.DS_Store
+*.pem
+
+# Non-runtime docs, manifests & CI configs
+README.md
+AGENTS.md
+k8s
+.github

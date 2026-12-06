@@ -2,15 +2,8 @@
 
 import { CheckboxField } from '@/app/competition/mission/registration/components/fields/CheckboxField';
 import { FileUpload } from '@/app/competition/mission/registration/components/fields/FileUpload';
-import { SelectField } from '@/app/competition/mission/registration/components/fields/SelectField';
 import { TextField } from '@/app/competition/mission/registration/components/fields/TextField';
 import { cn } from '@/lib/utils';
-import {
-  ALL_KELAS_OPTIONS,
-  GENDER_OPTIONS,
-  JENJANG_OPTIONS,
-  KELAS_BY_JENJANG,
-} from '../../lib/constants';
 import type {
   FieldErrors,
   ParticipantData,
@@ -60,10 +53,6 @@ export function ParticipantStep({
   const emailPlaceholder =
     SAMPLE_EMAILS[index] ?? `peserta${participantNum}@email.com`;
 
-  const kelasOptions = data.jenjang
-    ? (KELAS_BY_JENJANG[data.jenjang] ?? ALL_KELAS_OPTIONS)
-    : ALL_KELAS_OPTIONS;
-
   return (
     <div className="space-y-5">
       <div>
@@ -101,7 +90,6 @@ export function ParticipantStep({
           saja.
         </p>
 
-        {/* Progress bar segmen peserta (desktop) */}
         <div
           className={cn(
             'mt-4 hidden gap-2 lg:grid',
@@ -141,47 +129,6 @@ export function ParticipantStep({
           error={errors.nisn}
         />
 
-        <SelectField
-          id={`p${participantNum}-jenjang`}
-          label="Jenjang"
-          value={data.jenjang}
-          onChange={(val) => onChange(index, 'jenjang', val)}
-          options={JENJANG_OPTIONS}
-          placeholder="SMA / Sederajat"
-          error={errors.jenjang}
-        />
-
-        <SelectField
-          id={`p${participantNum}-kelas`}
-          label="Kelas"
-          value={data.kelas}
-          onChange={(val) => onChange(index, 'kelas', val)}
-          options={kelasOptions}
-          placeholder="XII"
-          error={errors.kelas}
-        />
-      </div>
-
-      <div className="grid grid-cols-2 gap-3 sm:gap-4">
-        <TextField
-          id={`p${participantNum}-tgl`}
-          label="Tanggal Lahir"
-          value={data.tanggalLahir}
-          onChange={(val) => onChange(index, 'tanggalLahir', val)}
-          placeholder="12 Mei 2008"
-          error={errors.tanggalLahir}
-        />
-
-        <SelectField
-          id={`p${participantNum}-gender`}
-          label="Jenis Kelamin"
-          value={data.jenisKelamin}
-          onChange={(val) => onChange(index, 'jenisKelamin', val)}
-          options={GENDER_OPTIONS}
-          placeholder="Laki-laki"
-          error={errors.jenisKelamin}
-        />
-
         <TextField
           id={`p${participantNum}-email`}
           label="Email Peserta"
@@ -200,14 +147,25 @@ export function ParticipantStep({
           inputMode="tel"
           value={data.noWhatsapp}
           onChange={(val) => onChange(index, 'noWhatsapp', val)}
-          placeholder="0812 9876 5432"
+          placeholder="081234567890"
           error={errors.noWhatsapp}
         />
       </div>
 
+      <TextField
+        id={`p${participantNum}-wali`}
+        label="No. HP Orang Tua / Wali (Opsional)"
+        type="tel"
+        inputMode="tel"
+        value={data.noWali}
+        onChange={(val) => onChange(index, 'noWali', val)}
+        placeholder="081298765432"
+        error={errors.noWali}
+      />
+
       <FileUpload
         id={`p${participantNum}-nisn-file`}
-        title={`Upload Bukti NISN Peserta ${participantNum}`}
+        title={`Upload Bukti NISN / Kartu Pelajar Peserta ${participantNum}`}
         subtitle="JPG, PNG, atau PDF · Maks 3 MB"
         rightBadgeText="Maks 3 MB"
         value={data.buktiNisn}
@@ -215,7 +173,6 @@ export function ParticipantStep({
         error={errors.buktiNisn}
       />
 
-      {/* Desktop info box */}
       <div className="hidden items-center gap-2.5 rounded-2xl border border-[#E6E5E1] bg-[#FAFAF8] px-4 py-3 text-[12px] text-[#525252] lg:flex">
         <span
           className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#F26B1D]"
@@ -227,7 +184,6 @@ export function ParticipantStep({
         </p>
       </div>
 
-      {/* Mobile checkbox */}
       <div className="lg:hidden">
         <CheckboxField
           id={`p${participantNum}-syarat`}

@@ -2,6 +2,7 @@
 
 import { BrandLogo } from '@/components/pengumuman/BrandLogo';
 import { cn } from '@/lib/utils';
+import useAuthStore from '@/store/useAuthStore';
 import {
   ArrowRight,
   ChevronRight,
@@ -15,7 +16,6 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { toast } from 'sonner';
 
 interface SidebarProps {
   mobileOpen: boolean;
@@ -40,8 +40,8 @@ const MENU_GROUPS: SidebarGroup[] = [
     title: 'MAIN MENU',
     items: [
       {
-        label: 'Overview',
-        href: '/',
+        label: 'Pengumuman',
+        href: '/pengumuman',
         icon: LayoutGrid,
       },
       {
@@ -200,8 +200,8 @@ export function Sidebar({ mobileOpen, onCloseMobile }: SidebarProps) {
                     <button
                       type="button"
                       onClick={() => {
-                        toast.info('Sesi admin masih aktif untuk mode demo.');
                         onCloseMobile();
+                        useAuthStore.getState().logout();
                       }}
                       className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-[13px] font-medium text-[#525252] transition-colors hover:bg-[#F5F5F3] hover:text-[#141414]"
                     >

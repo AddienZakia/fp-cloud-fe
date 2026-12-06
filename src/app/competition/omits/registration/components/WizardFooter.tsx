@@ -6,6 +6,7 @@ import type { RegistrationScheme, SubSectionId } from '../types';
 interface WizardFooterProps {
   activeSection: SubSectionId;
   scheme: RegistrationScheme;
+  isSubmitting?: boolean;
   onBack: () => void;
   onNext: () => void;
   onSubmit: () => void;
@@ -15,6 +16,7 @@ interface WizardFooterProps {
 export function WizardFooter({
   activeSection,
   scheme,
+  isSubmitting = false,
   onBack,
   onNext,
   onSubmit,
@@ -79,10 +81,11 @@ export function WizardFooter({
 
         <button
           type="button"
+          disabled={isSubmitting}
           onClick={isLast ? onSubmit : onNext}
-          className="inline-flex cursor-pointer items-center gap-2.5 rounded-full bg-[#F26B1D] py-2 pr-2 pl-6 text-[13px] font-semibold text-white transition-colors hover:bg-[#DC4E0B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111]"
+          className="inline-flex cursor-pointer items-center gap-2.5 rounded-full bg-[#F26B1D] py-2 pr-2 pl-6 text-[13px] font-semibold text-white transition-colors hover:bg-[#DC4E0B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111] disabled:cursor-not-allowed disabled:opacity-60"
         >
-          <span>{primaryLabel}</span>
+          <span>{isLast && isSubmitting ? 'Memproses...' : primaryLabel}</span>
           <span
             className="flex h-8 w-8 items-center justify-center rounded-full bg-white/20"
             aria-hidden="true"

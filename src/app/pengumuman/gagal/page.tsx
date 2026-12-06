@@ -1,32 +1,29 @@
-import { ResultView } from '@/components/pengumuman/hasil/ResultView';
-import { cariPesertaByNomor } from '@/lib/mock-pengumuman';
+import { AnnouncementResultClient } from '@/components/pengumuman/hasil/AnnouncementResultClient';
 import { redirect } from 'next/navigation';
 
 interface PengumumanGagalPageProps {
-  searchParams: Promise<{ no?: string | string[] }>;
+  searchParams: Promise<{
+    no?: string | string[];
+    postal?: string | string[];
+  }>;
 }
 
 export default async function PengumumanGagalPage({
   searchParams,
 }: PengumumanGagalPageProps) {
-  const { no } = await searchParams;
+  const { no, postal } = await searchParams;
   const nomor = Array.isArray(no) ? no[0] : no;
+  const kodePos = Array.isArray(postal) ? postal[0] : postal;
 
-  if (!nomor) {
+  if (!nomor || !kodePos) {
     redirect('/pengumuman');
   }
 
-  const peserta = cariPesertaByNomor(nomor);
-
-  if (!peserta) {
-    redirect('/pengumuman');
-  }
-
-  if (peserta.status !== 'gagal') {
-    redirect(
-      `/pengumuman/lolos?no=${encodeURIComponent(peserta.nomorPeserta)}`,
-    );
-  }
-
-  return <ResultView status="gagal" peserta={peserta} />;
+  return (
+    <AnnouncementResultClient
+      expectedStatus="gagal"
+      nomor={nomor}
+      postal={kodePos}
+    />
+  );
 }

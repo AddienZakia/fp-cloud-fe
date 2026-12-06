@@ -6,13 +6,15 @@ import type { PesertaPenyisihan } from '../types';
 
 interface ParticipantDetailCardProps {
   peserta: PesertaPenyisihan;
+  isUpdating?: boolean;
   onOpenProfile: () => void;
   onPrintCard: () => void;
-  onToggleRegistrasi: (nomorPeserta: string) => void;
+  onToggleRegistrasi: (peserta: PesertaPenyisihan) => void;
 }
 
 export function ParticipantDetailCard({
   peserta,
+  isUpdating = false,
   onOpenProfile,
   onPrintCard,
   onToggleRegistrasi,
@@ -41,14 +43,14 @@ export function ParticipantDetailCard({
       value: peserta.region,
     },
     {
-      label: 'NAMA SEKOLAH',
-      mobileLabel: 'SEKOLAH',
+      label: 'ASAL INSTITUSI',
+      mobileLabel: 'INSTITUSI',
       value: peserta.sekolah,
     },
     {
-      label: 'RUANG UJIAN',
-      mobileLabel: 'RUANG UJIAN',
-      value: peserta.ruangUjian,
+      label: 'NISN / NIM',
+      mobileLabel: 'NISN / NIM',
+      value: peserta.studentId,
     },
   ];
 
@@ -167,18 +169,14 @@ export function ParticipantDetailCard({
           <span
             className={cn(
               'h-1.5 w-1.5 shrink-0 rounded-full',
-              peserta.teregistrasi
-                ? 'bg-[#16A34A]'
-                : peserta.syaratTerpenuhi
-                  ? 'bg-[#22C55E]'
-                  : 'bg-[#D97706]',
+              peserta.teregistrasi ? 'bg-[#16A34A]' : 'bg-[#D97706]',
             )}
             aria-hidden="true"
           />
           <span>
             {peserta.teregistrasi
-              ? `Peserta telah ditandai hadir (${peserta.waktuRegistrasi ?? 'baru saja'})`
-              : 'Peserta memenuhi syarat registrasi final'}
+              ? 'Peserta telah ditandai hadir (REGISTERED)'
+              : `Status saat ini: ${peserta.tahap}`}
           </span>
         </p>
 
@@ -193,18 +191,21 @@ export function ParticipantDetailCard({
 
           <button
             type="button"
-            onClick={() => onToggleRegistrasi(peserta.nomorPeserta)}
+            disabled={isUpdating}
+            onClick={() => onToggleRegistrasi(peserta)}
             className={cn(
-              'inline-flex h-11 w-full items-center justify-between gap-2.5 rounded-full py-1.5 pr-1.5 pl-6 text-[12px] font-semibold text-white transition-colors sm:h-10 sm:w-auto sm:justify-center sm:pl-5',
+              'inline-flex h-11 w-full items-center justify-between gap-2.5 rounded-full py-1.5 pr-1.5 pl-6 text-[12px] font-semibold text-white transition-colors disabled:opacity-60 sm:h-10 sm:w-auto sm:justify-center sm:pl-5',
               peserta.teregistrasi
                 ? 'bg-[#16A34A] hover:bg-[#15803D]'
                 : 'bg-[#F25C14] hover:bg-[#DC4E0B]',
             )}
           >
             <span>
-              {peserta.teregistrasi
-                ? 'Telah Registrasi'
-                : 'Tandai Telah Registrasi'}
+              {isUpdating
+                ? 'Menyimpan...'
+                : peserta.teregistrasi
+                  ? 'Telah Registrasi'
+                  : 'Tandai Telah Registrasi'}
             </span>
             <span
               className="flex h-8 w-8 items-center justify-center rounded-full bg-white/20 sm:h-7 sm:w-7"

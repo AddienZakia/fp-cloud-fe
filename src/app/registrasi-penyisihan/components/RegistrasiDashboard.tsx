@@ -1,9 +1,12 @@
 'use client';
 
+import { useGetParticipants } from '@/hooks/participants/use-get-participant';
+import { useUpdateParticipant } from '@/hooks/participants/use-update-participant';
+import type { APIResponseError } from '@/types/api';
+import type { ParticipantData, ParticipantStatusType } from '@/types/omits';
 import { ArrowDown, ArrowRight, Download } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { INITIAL_AKTIVITAS, INITIAL_PESERTA_LIST } from '../lib/mock-data';
 import type { AktivitasVerifikasi, PesertaPenyisihan } from '../types';
 import { ActivityAndTipsRow } from './ActivityAndTipsRow';
 import { ParticipantDetailCard } from './ParticipantDetailCard';
@@ -17,11 +20,13 @@ import { Sidebar } from './Sidebar';
 import { StatsGrid } from './StatsGrid';
 import { TopBar } from './TopBar';
 
-function formatWaktuSekarang(): string {
-  const now = new Date();
-  const hh = String(now.getHours()).padStart(2, '0');
-  const mm = String(now.getMinutes()).padStart(2, '0');
-  return `${hh}.${mm}`;
+function getInitials(nama: string): string {
+  return nama
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase() || '')
+    .join('');
 }
 
 function getNamaSingkat(nama: string): string {
@@ -30,16 +35,37 @@ function getNamaSingkat(nama: string): string {
   return `${parts[0]} ${parts[1]}`;
 }
 
+function mapParticipantToPeserta(item: ParticipantData): PesertaPenyisihan {
+  const rawStatus = item.participant_detail.status;
+  const isTerverifikasi =
+    rawStatus === 'REGISTERED' || rawStatus === 'VERIFIED';
+
+  return {
+    id: item.id,
+    nomorPeserta: item.participant_number,
+    nama: item.name,
+    inisial: getInitials(item.name) || 'PS',
+    email: item.email,
+    telepon: item.phone,
+    studentId: item.participant_detail.student_id,
+    sekolah: item.instance_name,
+    region: item.postal_detail.region,
+    jenjang:
+      item.participant_detail.type === 'MISSION'
+        ? 'MISSION'
+        : `${item.participant_detail.type} · ${item.participant_detail.sub_type}`,
+    status: isTerverifikasi ? 'terverifikasi' : 'menunggu',
+    teregistrasi: rawStatus === 'REGISTERED',
+    tahap: rawStatus,
+    raw: item,
+  };
+}
+
 export function RegistrasiDashboard() {
-  const [pesertaList, setPesertaList] =
-    useState<PesertaPenyisihan[]>(INITIAL_PESERTA_LIST);
-  const [activities, setActivities] =
-    useState<AktivitasVerifikasi[]>(INITIAL_AKTIVITAS);
-  const [selectedNomor, setSelectedNomor] = useState<string>(
-    INITIAL_PESERTA_LIST[0].nomorPeserta,
-  );
+  const [submittedSearch, setSubmittedSearch] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [searchError, setSearchError] = useState<string | null>(null);
+  const [selectedNomor, setSelectedNomor] = useState<string>('');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const [panduanOpen, setPanduanOpen] = useState(false);
@@ -48,28 +74,47 @@ export function RegistrasiDashboard() {
 
   const searchInputRef = useRef<HTMLInputElement>(null);
 
-  const selectedPeserta = useMemo(
-    () =>
-      pesertaList.find((p) => p.nomorPeserta === selectedNomor) ??
-      pesertaList[0],
-    [pesertaList, selectedNomor],
-  );
+  const { data, isLoading, isError, error } = useGetParticipants({
+    page: 1,
+    limit: 50,
+    order_by: 'createdAt',
+    sort_by: 'desc',
+    ...(submittedSearch ? { search: submittedSearch } : {}),
+  });
 
-  const extraRegisteredCount = useMemo(
+  const updateParticipantMutation = useUpdateParticipant();
+
+  const pesertaList = useMemo<PesertaPenyisihan[]>(() => {
+    const list = data?.items?.participants ?? [];
+    return list.map(mapParticipantToPeserta);
+  }, [data]);
+
+  const activities = useMemo<AktivitasVerifikasi[]>(
     () =>
-      pesertaList.filter((p) => {
-        const initial = INITIAL_PESERTA_LIST.find(
-          (init) => init.nomorPeserta === p.nomorPeserta,
-        );
-        return p.teregistrasi && !initial?.teregistrasi;
-      }).length,
+      pesertaList.map((p) => ({
+        id: String(p.id),
+        inisial: p.inisial,
+        namaSingkat: getNamaSingkat(p.nama),
+        nomorPeserta: p.nomorPeserta,
+        status: p.status,
+      })),
     [pesertaList],
   );
 
-  const totalTerdaftar = 1248 + extraRegisteredCount;
-  const hariIniDelta = 12 + extraRegisteredCount;
+  const selectedPeserta = useMemo(
+    () =>
+      pesertaList.find((p) => p.nomorPeserta === selectedNomor) ??
+      pesertaList[0] ??
+      null,
+    [pesertaList, selectedNomor],
+  );
 
-  const pendingCount = useMemo(
+  const totalTerdaftar = data?.pagination?.total_items ?? pesertaList.length;
+  const sudahRegistrasi = useMemo(
+    () => pesertaList.filter((p) => p.status === 'terverifikasi').length,
+    [pesertaList],
+  );
+  const menungguCount = useMemo(
     () => pesertaList.filter((p) => p.status === 'menunggu').length,
     [pesertaList],
   );
@@ -84,32 +129,10 @@ export function RegistrasiDashboard() {
 
   const handleSearchSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const normalized = searchQuery.trim().toLowerCase();
-
-    if (!normalized) {
-      setSearchError(
-        'Masukkan nomor peserta, nama, atau sekolah terlebih dahulu.',
-      );
-      return;
-    }
-
-    const match = pesertaList.find(
-      (item) =>
-        item.nomorPeserta.toLowerCase().includes(normalized) ||
-        item.nama.toLowerCase().includes(normalized) ||
-        item.sekolah.toLowerCase().includes(normalized),
-    );
-
-    if (!match) {
-      setSearchError(
-        `Peserta dengan kata kunci "${searchQuery.trim()}" tidak ditemukan.`,
-      );
-      return;
-    }
-
+    const trimmed = searchQuery.trim();
     setSearchError(null);
-    setSelectedNomor(match.nomorPeserta);
-    toast.success(`Menampilkan data ${match.nama} (${match.nomorPeserta}).`);
+    setSubmittedSearch(trimmed);
+    setSelectedNomor('');
   };
 
   const handleSelectByNomor = (nomorPeserta: string) => {
@@ -117,55 +140,67 @@ export function RegistrasiDashboard() {
     setSearchError(null);
   };
 
-  const handleToggleRegistrasi = (nomorPeserta: string) => {
-    const target = pesertaList.find((p) => p.nomorPeserta === nomorPeserta);
-    if (!target) return;
+  const handleToggleRegistrasi = async (target: PesertaPenyisihan) => {
+    const nextStatus: ParticipantStatusType = target.teregistrasi
+      ? 'VERIFIED'
+      : 'REGISTERED';
+    const raw = target.raw;
 
-    const nextTeregistrasi = !target.teregistrasi;
-    const waktu = formatWaktuSekarang();
+    try {
+      await updateParticipantMutation.mutateAsync({
+        id: raw.id,
+        payload: {
+          id: raw.id,
+          name: raw.name,
+          user_id: raw.user_id,
+          email: raw.email,
+          postal: raw.postal,
+          is_omits_class: raw.is_omits_class,
+          my_its_pass: raw.my_its_pass,
+          phone: raw.phone,
+          instance_name: raw.instance_name,
+          instance_address: raw.instance_address,
+          participant_detail: {
+            id: raw.participant_detail.id,
+            participant_id: raw.participant_detail.participant_id,
+            guardian_phone: raw.participant_detail.guardian_phone,
+            student_id: raw.participant_detail.student_id,
+            student_id_url: raw.participant_detail.student_id_url,
+            status: nextStatus,
+            type: raw.participant_detail.type,
+            sub_type: raw.participant_detail.sub_type,
+          },
+        },
+      });
 
-    setPesertaList((prev) =>
-      prev.map((item) =>
-        item.nomorPeserta === nomorPeserta
-          ? {
-              ...item,
-              status: nextTeregistrasi ? 'terverifikasi' : item.status,
-              teregistrasi: nextTeregistrasi,
-              waktuRegistrasi: nextTeregistrasi ? `${waktu} WIB` : undefined,
-            }
-          : item,
-      ),
-    );
-
-    if (nextTeregistrasi) {
-      const newActivity: AktivitasVerifikasi = {
-        id: `act-${Date.now()}`,
-        waktu,
-        inisial: target.inisial,
-        namaSingkat: getNamaSingkat(target.nama),
-        nomorPeserta: target.nomorPeserta,
-        status: 'terverifikasi',
-      };
-      setActivities((prev) => [
-        newActivity,
-        ...prev.filter((a) => a.nomorPeserta !== target.nomorPeserta),
-      ]);
-      toast.success(`${target.nama} berhasil ditandai telah registrasi.`);
-    } else {
-      toast.info(`Status registrasi ${target.nama} dibatalkan.`);
+      toast.success(
+        nextStatus === 'REGISTERED'
+          ? `${target.nama} berhasil ditandai telah registrasi.`
+          : `Status registrasi ${target.nama} dikembalikan ke VERIFIED.`,
+      );
+    } catch (err) {
+      const apiErr = err as APIResponseError;
+      toast.error(
+        apiErr?.response?.data?.message ||
+          'Gagal memperbarui status registrasi peserta.',
+      );
     }
   };
 
   const handleDownloadDaftar = () => {
+    if (pesertaList.length === 0) {
+      toast.info('Tidak ada data peserta untuk diunduh.');
+      return;
+    }
+
     const header = [
       'Nomor Peserta',
       'Nama Lengkap',
       'Jenjang',
-      'Sekolah',
+      'Sekolah / Kampus',
       'Region',
-      'Ruang Ujian',
-      'Status Verifikasi',
-      'Kehadiran Final',
+      'NISN / NIM',
+      'Status',
     ];
 
     const rows = pesertaList.map((item) => [
@@ -174,9 +209,8 @@ export function RegistrasiDashboard() {
       `"${item.jenjang}"`,
       `"${item.sekolah}"`,
       `"${item.region}"`,
-      `"${item.ruangUjian}"`,
-      item.status === 'terverifikasi' ? 'Terverifikasi' : 'Menunggu',
-      item.teregistrasi ? 'Sudah Registrasi' : 'Belum Registrasi',
+      `"${item.studentId}"`,
+      item.tahap,
     ]);
 
     const csvContent = [header.join(','), ...rows.map((r) => r.join(','))].join(
@@ -186,16 +220,19 @@ export function RegistrasiDashboard() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'daftar-registrasi-penyisihan-omits-19.csv';
+    link.download = 'daftar-peserta-omits-19.csv';
     link.click();
     URL.revokeObjectURL(url);
     toast.success('Daftar peserta berhasil diunduh (CSV).');
   };
 
   const handlePrintCard = () => {
+    if (!selectedPeserta) return;
     toast.info(`Menyiapkan cetak kartu peserta ${selectedPeserta.nama}...`);
     window.print();
   };
+
+  const apiErrorMsg = (error as APIResponseError)?.response?.data?.message;
 
   return (
     <div className="font-inter flex min-h-screen bg-[#F5F5F3] text-[#141414]">
@@ -208,7 +245,7 @@ export function RegistrasiDashboard() {
         <TopBar
           onOpenMobileMenu={() => setMobileMenuOpen(true)}
           onFocusSearch={handleFocusSearch}
-          pendingCount={pendingCount}
+          pendingCount={menungguCount}
         />
 
         <main className="mx-auto w-full max-w-[1180px] flex-1 space-y-4 px-5 py-5 sm:space-y-5 sm:px-8 sm:py-7">
@@ -232,7 +269,7 @@ export function RegistrasiDashboard() {
                 Registrasi Penyisihan
               </h1>
               <p className="mt-1 text-[13px] font-medium text-[#737373]">
-                Verifikasi dan tandai kehadiran peserta babak final.
+                Verifikasi dan tandai kehadiran peserta.
               </p>
             </div>
 
@@ -265,8 +302,9 @@ export function RegistrasiDashboard() {
           </div>
 
           <StatsGrid
-            totalTerdaftar={totalTerdaftar}
-            hariIniDelta={hariIniDelta}
+            totalPeserta={totalTerdaftar}
+            sudahRegistrasi={sudahRegistrasi}
+            menungguRegistrasi={menungguCount}
             onOpenActivityModal={() => setAllActivitiesOpen(true)}
           />
 
@@ -281,16 +319,32 @@ export function RegistrasiDashboard() {
             errorMessage={searchError}
           />
 
-          <ParticipantDetailCard
-            peserta={selectedPeserta}
-            onOpenProfile={() => setProfileOpen(true)}
-            onPrintCard={handlePrintCard}
-            onToggleRegistrasi={handleToggleRegistrasi}
-          />
+          {isLoading ? (
+            <div className="rounded-[22px] border border-[#EAEAE6] bg-white p-8 text-center text-[13px] text-[#737373]">
+              Memuat data peserta...
+            </div>
+          ) : isError ? (
+            <div className="rounded-[22px] border border-[#FECACA] bg-[#FEF2F2] p-6 text-[13px] font-medium text-[#DC2626]">
+              {apiErrorMsg ||
+                'Gagal memuat daftar peserta. Pastikan Anda login sebagai admin.'}
+            </div>
+          ) : selectedPeserta ? (
+            <ParticipantDetailCard
+              peserta={selectedPeserta}
+              isUpdating={updateParticipantMutation.isPending}
+              onOpenProfile={() => setProfileOpen(true)}
+              onPrintCard={handlePrintCard}
+              onToggleRegistrasi={handleToggleRegistrasi}
+            />
+          ) : (
+            <div className="rounded-[22px] border border-[#EAEAE6] bg-white p-8 text-center text-[13px] text-[#737373]">
+              Tidak ada peserta yang ditemukan.
+            </div>
+          )}
 
           <ActivityAndTipsRow
             activities={activities}
-            selectedNomor={selectedPeserta.nomorPeserta}
+            selectedNomor={selectedPeserta?.nomorPeserta ?? ''}
             onSelectActivity={handleSelectByNomor}
             onOpenAllActivities={() => setAllActivitiesOpen(true)}
             onOpenPanduan={() => setPanduanOpen(true)}
@@ -299,11 +353,13 @@ export function RegistrasiDashboard() {
       </div>
 
       <PanduanModal open={panduanOpen} onOpenChange={setPanduanOpen} />
-      <ProfileModal
-        open={profileOpen}
-        onOpenChange={setProfileOpen}
-        peserta={selectedPeserta}
-      />
+      {selectedPeserta ? (
+        <ProfileModal
+          open={profileOpen}
+          onOpenChange={setProfileOpen}
+          peserta={selectedPeserta}
+        />
+      ) : null}
       <AllActivitiesModal
         open={allActivitiesOpen}
         onOpenChange={setAllActivitiesOpen}

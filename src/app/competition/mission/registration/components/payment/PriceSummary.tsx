@@ -9,30 +9,14 @@ export function PriceSummary({ pricing }: PriceSummaryProps) {
     <div className="rounded-2xl border border-[#E6E5E1] bg-[#FAFAF8] p-5">
       <dl className="space-y-2.5 text-[13px]">
         <div className="flex items-center justify-between gap-4">
-          <dt className="text-[#737373]">Biaya pendaftaran · 2 peserta</dt>
+          <dt className="text-[#737373]">Biaya pendaftaran tim · 2 peserta</dt>
           <dd className="font-semibold text-[#141414]">
             {formatRupiah(pricing.baseTotal)}
           </dd>
         </div>
 
         <div className="flex items-center justify-between gap-4">
-          <dt className="text-[#737373]">Diskon tim 2 orang</dt>
-          <dd className="font-semibold text-[#F26B1D]">
-            −{formatRupiah(pricing.teamDiscount)}
-          </dd>
-        </div>
-
-        {pricing.promoDiscount > 0 ? (
-          <div className="flex items-center justify-between gap-4">
-            <dt className="text-[#737373]">Kode promo</dt>
-            <dd className="font-semibold text-[#F26B1D]">
-              −{formatRupiah(pricing.promoDiscount)}
-            </dd>
-          </div>
-        ) : null}
-
-        <div className="flex items-center justify-between gap-4">
-          <dt className="text-[#737373]">Biaya admin</dt>
+          <dt className="text-[#737373]">Biaya admin / layanan</dt>
           <dd className="font-semibold text-[#F26B1D]">
             {formatRupiah(pricing.adminFee)}
           </dd>

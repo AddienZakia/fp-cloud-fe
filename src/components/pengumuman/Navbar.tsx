@@ -12,10 +12,11 @@ interface NavItem {
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { label: 'Beranda', href: '/' },
-  { label: 'Kompetisi', href: '/pengumuman#jadwal' },
   { label: 'Pengumuman', href: '/pengumuman', active: true },
-  { label: 'Tentang', href: '/pengumuman#panduan' },
+  { label: 'Jadwal', href: '/pengumuman#jadwal' },
+  { label: 'Panduan', href: '/pengumuman#panduan' },
+  { label: 'OMITS', href: '/competition/omits/registration' },
+  { label: 'MISSION', href: '/competition/mission/registration' },
 ];
 
 export function Navbar() {

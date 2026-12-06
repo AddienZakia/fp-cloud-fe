@@ -1,33 +1,27 @@
 'use client';
 
 import { CheckboxField } from '@/app/competition/mission/registration/components/fields/CheckboxField';
-import { FileUpload } from '@/app/competition/mission/registration/components/fields/FileUpload';
 import { PaymentMethodCard } from '@/app/competition/mission/registration/components/payment/PaymentMethodCard';
 import { PAYMENT_METHODS } from '../../lib/constants';
 import type { PriceBreakdown } from '../../lib/pricing';
 import type { FieldErrors, PaymentData } from '../../types';
 import { PriceSummary } from '../payment/PriceSummary';
-import { PromoCodeInput } from '../payment/PromoCodeInput';
 
 interface PaymentStepProps {
   data: PaymentData;
   pricing: PriceBreakdown;
-  promoStatus: 'idle' | 'loading' | 'valid' | 'invalid';
   errors: FieldErrors;
   onChange: <K extends keyof PaymentData>(
     key: K,
     value: PaymentData[K],
   ) => void;
-  onApplyPromo: () => void;
 }
 
 export function PaymentStep({
   data,
   pricing,
-  promoStatus,
   errors,
   onChange,
-  onApplyPromo,
 }: PaymentStepProps) {
   return (
     <div className="space-y-5">
@@ -44,7 +38,7 @@ export function PaymentStep({
             Detail &amp; Pembayaran
           </h2>
           <p className="mt-1 text-[13px] text-[#737373]">
-            Pilih metode pembayaran, unggah bukti, lalu kirim pendaftaran.
+            Pilih metode pembayaran untuk membuat invoice Midtrans Anda.
           </p>
         </div>
 
@@ -69,24 +63,7 @@ export function PaymentStep({
         ))}
       </fieldset>
 
-      <PromoCodeInput
-        value={data.kodePromo}
-        onChange={(val) => onChange('kodePromo', val)}
-        onApply={onApplyPromo}
-        status={promoStatus}
-      />
-
       <PriceSummary pricing={pricing} />
-
-      <FileUpload
-        id="omits-payment-bukti"
-        title="Upload Bukti Pembayaran"
-        subtitle="JPG, PNG, atau PDF · Maks 3 MB"
-        rightBadgeText="Belum ada file"
-        value={data.buktiPembayaran}
-        onChange={(file) => onChange('buktiPembayaran', file)}
-        error={errors.buktiPembayaran}
-      />
 
       <CheckboxField
         id="omits-payment-pernyataan"

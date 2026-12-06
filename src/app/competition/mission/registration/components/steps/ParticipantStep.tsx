@@ -1,14 +1,8 @@
 'use client';
 
-import {
-  GENDER_OPTIONS,
-  JENJANG_OPTIONS,
-  SEMESTER_OPTIONS,
-} from '../../lib/constants';
 import type { FieldErrors, ParticipantData } from '../../types';
 import { CheckboxField } from '../fields/CheckboxField';
 import { FileUpload } from '../fields/FileUpload';
-import { SelectField } from '../fields/SelectField';
 import { TextField } from '../fields/TextField';
 
 interface ParticipantStepProps {
@@ -29,7 +23,7 @@ export function ParticipantStep({
   onChange,
 }: ParticipantStepProps) {
   const participantNum = index + 1;
-  const orderWord = index === 0 ? 'pertama' : 'kedua';
+  const orderWord = index === 0 ? 'pertama (Ketua)' : 'kedua (Anggota)';
   const namePlaceholder = index === 0 ? 'Raka Pratama' : 'Salsa Nabila';
   const emailPlaceholder = index === 0 ? 'raka@email.com' : 'salsa@email.com';
 
@@ -66,7 +60,6 @@ export function ParticipantStep({
           saja.
         </p>
 
-        {/* Progress bar 2 segmen (desktop) */}
         <div className="mt-4 hidden grid-cols-2 gap-2 lg:grid">
           <span className="h-1 rounded-full bg-[#F26B1D]" />
           <span
@@ -92,52 +85,10 @@ export function ParticipantStep({
         <TextField
           id={`p${participantNum}-nim`}
           label="NIM"
-          inputMode="numeric"
           value={data.nim}
           onChange={(val) => onChange(index, 'nim', val)}
-          placeholder="0091234567"
+          placeholder="5002221001"
           error={errors.nim}
-        />
-
-        <SelectField
-          id={`p${participantNum}-jenjang`}
-          label="Jenjang"
-          value={data.jenjang}
-          onChange={(val) => onChange(index, 'jenjang', val)}
-          options={JENJANG_OPTIONS}
-          placeholder="S1 / D3 / D4"
-          error={errors.jenjang}
-        />
-
-        <SelectField
-          id={`p${participantNum}-semester`}
-          label="Semester"
-          value={data.semester}
-          onChange={(val) => onChange(index, 'semester', val)}
-          options={SEMESTER_OPTIONS}
-          placeholder="4"
-          error={errors.semester}
-        />
-      </div>
-
-      <div className="grid grid-cols-2 gap-3 sm:gap-4">
-        <TextField
-          id={`p${participantNum}-tgl`}
-          label="Tanggal Lahir"
-          value={data.tanggalLahir}
-          onChange={(val) => onChange(index, 'tanggalLahir', val)}
-          placeholder="12 Mei 2008"
-          error={errors.tanggalLahir}
-        />
-
-        <SelectField
-          id={`p${participantNum}-gender`}
-          label="Jenis Kelamin"
-          value={data.jenisKelamin}
-          onChange={(val) => onChange(index, 'jenisKelamin', val)}
-          options={GENDER_OPTIONS}
-          placeholder="Laki-laki"
-          error={errors.jenisKelamin}
         />
 
         <TextField
@@ -158,14 +109,25 @@ export function ParticipantStep({
           inputMode="tel"
           value={data.noWhatsapp}
           onChange={(val) => onChange(index, 'noWhatsapp', val)}
-          placeholder="0812 9876 5432"
+          placeholder="081234567890"
           error={errors.noWhatsapp}
         />
       </div>
 
+      <TextField
+        id={`p${participantNum}-wali`}
+        label="No. HP Kontak Darurat / Wali (Opsional)"
+        type="tel"
+        inputMode="tel"
+        value={data.noWali}
+        onChange={(val) => onChange(index, 'noWali', val)}
+        placeholder="081298765432"
+        error={errors.noWali}
+      />
+
       <FileUpload
         id={`p${participantNum}-identitas`}
-        title={`Upload Bukti Nomor Identitas Peserta ${participantNum}`}
+        title={`Upload Bukti KTM / Nomor Identitas Peserta ${participantNum}`}
         subtitle="JPG, PNG, atau PDF · Maks 3 MB"
         rightBadgeText="Maks 3 MB"
         value={data.buktiIdentitas}
@@ -173,19 +135,17 @@ export function ParticipantStep({
         error={errors.buktiIdentitas}
       />
 
-      {/* Desktop info box */}
       <div className="hidden items-center gap-2.5 rounded-2xl border border-[#E6E5E1] bg-[#FAFAF8] px-4 py-3 text-[12px] text-[#525252] lg:flex">
         <span
           className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#F26B1D]"
           aria-hidden="true"
         />
         <p>
-          Pastikan nama dan NIM sama dengan kartu identitas yang akan
+          Pastikan nama dan NIM sama dengan kartu identitas mahasiswa yang akan
           diverifikasi panitia.
         </p>
       </div>
 
-      {/* Mobile checkbox */}
       <div className="lg:hidden">
         <CheckboxField
           id={`p${participantNum}-syarat`}

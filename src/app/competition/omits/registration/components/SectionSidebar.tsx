@@ -72,7 +72,7 @@ export function SectionSidebar({
             <div className="flex items-center justify-between">
               <dt className="text-[#737373]">Kategori</dt>
               <dd className="font-bold text-[#141414]">
-                {form.pendaftar.jenjang || 'SMA / Sederajat'}
+                {form.pendaftar.jenjang || 'SMA'}
               </dd>
             </div>
             <div className="flex items-center justify-between">
@@ -87,6 +87,7 @@ export function SectionSidebar({
         <div className="mt-6">
           <BundleDiscountCard
             scheme={form.pendaftar.skema}
+            subType={form.pendaftar.jenjang}
             description={
               isBundle
                 ? 'Diskon bundle Rp25.000 otomatis diterapkan.'
@@ -173,7 +174,10 @@ export function SectionSidebar({
       </div>
 
       <div className="mt-8">
-        <BundleDiscountCard scheme={form.pendaftar.skema} />
+        <BundleDiscountCard
+          scheme={form.pendaftar.skema}
+          subType={form.pendaftar.jenjang}
+        />
       </div>
     </aside>
   );

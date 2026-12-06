@@ -1,17 +1,14 @@
 'use client';
 
 import { CheckboxField } from '@/app/competition/mission/registration/components/fields/CheckboxField';
-import { FileUpload } from '@/app/competition/mission/registration/components/fields/FileUpload';
 import { SelectField } from '@/app/competition/mission/registration/components/fields/SelectField';
 import { TextField } from '@/app/competition/mission/registration/components/fields/TextField';
+import { useGetRegion } from '@/hooks/regions/use-get-region';
 import { cn } from '@/lib/utils';
-import {
-  JENJANG_OPTIONS,
-  PROVINCE_CITY_MAP,
-  PROVINCE_OPTIONS,
-} from '../../lib/constants';
+import { JENJANG_OPTIONS } from '../../lib/constants';
 import type {
   FieldErrors,
+  OmitsSubType,
   PendaftarData,
   RegistrationScheme,
 } from '../../types';
@@ -51,10 +48,9 @@ export function PendaftarStep({
   draftSaved,
   onChange,
 }: PendaftarStepProps) {
-  const cityOptions = (PROVINCE_CITY_MAP[data.provinsi] ?? []).map((city) => ({
-    value: city,
-    label: city,
-  }));
+  const { data: regionData, isLoading: isRegionLoading } = useGetRegion(
+    data.kodePos,
+  );
 
   return (
     <div className="space-y-5">
@@ -68,10 +64,10 @@ export function PendaftarStep({
             <span>LANGKAH 1 DARI 3</span>
           </p>
           <h2 className="font-montserrat mt-1.5 text-[24px] font-black tracking-[-0.025em] text-[#111111] sm:text-[26px]">
-            Data Pendaftar
+            Data Sekolah &amp; Kategori
           </h2>
           <p className="mt-1 text-[13px] text-[#737373]">
-            Lengkapi informasi akun dan kontak yang dapat dihubungi panitia.
+            Pilih jenjang, skema pendaftaran, dan lengkapi data sekolah peserta.
           </p>
         </div>
 
@@ -88,67 +84,36 @@ export function PendaftarStep({
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <TextField
-          id="pendaftar-nama"
-          label="Nama Lengkap"
-          value={data.namaLengkap}
-          onChange={(val) => onChange('namaLengkap', val)}
-          placeholder="Nadia Putri Ramadhani"
-          error={errors.namaLengkap}
-        />
-
-        <TextField
-          id="pendaftar-email"
-          label="Email"
-          type="email"
-          inputMode="email"
-          value={data.email}
-          onChange={(val) => onChange('email', val)}
-          placeholder="nadia@email.com"
-          error={errors.email}
-        />
-
-        <TextField
-          id="pendaftar-wa"
-          label="No. WhatsApp"
-          type="tel"
-          inputMode="tel"
-          value={data.noWhatsapp}
-          onChange={(val) => onChange('noWhatsapp', val)}
-          placeholder="0812 3456 7890"
-          error={errors.noWhatsapp}
-        />
-
-        <TextField
           id="pendaftar-sekolah"
           label="Institusi / Sekolah"
           value={data.sekolah}
           onChange={(val) => onChange('sekolah', val)}
-          placeholder="SMAN 1 Bandung"
+          placeholder="SMAN 5 Surabaya"
           error={errors.sekolah}
+        />
+
+        <SelectField
+          id="pendaftar-jenjang"
+          label="Kategori Jenjang"
+          value={data.jenjang}
+          onChange={(val) => onChange('jenjang', val as OmitsSubType | '')}
+          options={JENJANG_OPTIONS}
+          placeholder="Pilih SD / SMP / SMA"
+          error={errors.jenjang}
         />
       </div>
 
-      <div className="grid grid-cols-2 gap-3 sm:gap-4">
-        <SelectField
-          id="pendaftar-provinsi"
-          label="Provinsi"
-          value={data.provinsi}
-          onChange={(val) => onChange('provinsi', val)}
-          options={PROVINCE_OPTIONS}
-          placeholder="Jawa Barat"
-          error={errors.provinsi}
-        />
-
-        <SelectField
-          id="pendaftar-kota"
-          label="Kota"
-          value={data.kota}
-          onChange={(val) => onChange('kota', val)}
-          options={cityOptions}
-          placeholder="Kota Bandung"
-          disabled={!data.provinsi}
-          error={errors.kota}
-        />
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <div className="lg:col-span-2">
+          <TextField
+            id="pendaftar-alamat"
+            label="Alamat Sekolah"
+            value={data.alamatSekolah}
+            onChange={(val) => onChange('alamatSekolah', val)}
+            placeholder="Jl. Kusuma Bangsa No. 21, Surabaya"
+            error={errors.alamatSekolah}
+          />
+        </div>
 
         <TextField
           id="pendaftar-kodepos"
@@ -159,20 +124,30 @@ export function PendaftarStep({
           onChange={(val) =>
             onChange('kodePos', val.replace(/\D/g, '').slice(0, 5))
           }
-          placeholder="40123"
+          placeholder="60272"
           error={errors.kodePos}
         />
-
-        <SelectField
-          id="pendaftar-jenjang"
-          label="Kategori"
-          value={data.jenjang}
-          onChange={(val) => onChange('jenjang', val)}
-          options={JENJANG_OPTIONS}
-          placeholder="SMA / Sederajat"
-          error={errors.jenjang}
-        />
       </div>
+
+      {data.kodePos.length === 5 ? (
+        <div className="rounded-2xl border border-[#E6E5E1] bg-[#FAFAF8] px-4 py-3 text-[12px] text-[#525252]">
+          {isRegionLoading ? (
+            <span>Memeriksa wilayah kode pos...</span>
+          ) : regionData ? (
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span>
+                {regionData.district}, {regionData.regency},{' '}
+                {regionData.province}
+              </span>
+              <span className="rounded-full bg-[#FDE9DD] px-2.5 py-0.5 text-[10px] font-bold text-[#F26B1D] uppercase">
+                {regionData.region}
+              </span>
+            </div>
+          ) : (
+            <span>Kode pos {data.kodePos} siap didaftarkan.</span>
+          )}
+        </div>
+      ) : null}
 
       {/* Skema Pendaftaran */}
       <fieldset>
@@ -233,16 +208,6 @@ export function PendaftarStep({
           })}
         </div>
       </fieldset>
-
-      <FileUpload
-        id="pendaftar-identitas"
-        title="Upload Bukti NISN"
-        subtitle="JPG, PNG, atau PDF · Maks 3 MB"
-        rightBadgeText="Maks 3 MB"
-        value={data.buktiIdentitas}
-        onChange={(file) => onChange('buktiIdentitas', file)}
-        error={errors.buktiIdentitas}
-      />
 
       <CheckboxField
         id="pendaftar-syarat"

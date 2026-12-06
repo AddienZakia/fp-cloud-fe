@@ -1,0 +1,30 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: omits-ingress
+  namespace: cloud-app
+  labels:
+    app: omits-fe
+spec:
+  ingressClassName: traefik
+  rules:
+    # Optional: set `host: omits.example.com` if you use a domain name.
+    # Leave `host` omitted if accessing directly via the K3s node IP.
+    - http:
+        paths:
+          # Uncomment and fill in the actual Backend Service name & port once omits-be is deployed to `cloud-app`
+          # so FE and BE share the same origin (avoiding CORS issues and allowing NEXT_PUBLIC_API_URL_PROD=/api/v1):
+          # - path: /api/v1
+          #   pathType: Prefix
+          #   backend:
+          #     service:
+          #       name: <BACKEND_SERVICE_NAME>
+          #       port:
+          #         number: <BACKEND_PORT>
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: omits-fe-service
+                port:
+                  number: 80

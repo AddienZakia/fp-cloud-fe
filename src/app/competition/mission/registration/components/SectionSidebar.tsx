@@ -69,7 +69,7 @@ export function SectionSidebar({
         </div>
 
         <div className="mt-6">
-          <TeamDiscountCard description="Diskon bundle otomatis diterapkan." />
+          <TeamDiscountCard />
         </div>
       </aside>
     );

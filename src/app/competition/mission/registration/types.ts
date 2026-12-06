@@ -4,45 +4,34 @@ export type SubSectionId =
   | 'participant-1'
   | 'participant-2'
   | 'payment';
-export type PaymentMethodId = 'va' | 'qris' | 'ewallet';
+export type PaymentMethodId = 'VA' | 'QRIS';
 
 export interface FileMetadata {
   name: string;
   size: number;
   type: string;
+  key?: string;
 }
 
 export interface CampusData {
-  namaLengkap: string;
-  email: string;
-  noWhatsapp: string;
   kampus: string;
-  provinsi: string;
-  kota: string;
+  alamatKampus: string;
   kodePos: string;
-  jenjang: string;
-  buktiIdentitas: FileMetadata | null;
   setujuSyarat: boolean;
 }
 
 export interface ParticipantData {
   namaLengkap: string;
   nim: string;
-  jenjang: string;
-  semester: string;
-  tanggalLahir: string;
-  jenisKelamin: string;
   email: string;
   noWhatsapp: string;
+  noWali: string;
   buktiIdentitas: FileMetadata | null;
   setujuSyarat: boolean;
 }
 
 export interface PaymentData {
   metode: PaymentMethodId;
-  kodePromo: string;
-  promoApplied: boolean;
-  buktiPembayaran: FileMetadata | null;
   setujuPernyataan: boolean;
 }
 

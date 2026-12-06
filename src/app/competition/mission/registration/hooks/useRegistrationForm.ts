@@ -1,11 +1,12 @@
 'use client';
 
+import { useBulkCreateParticipants } from '@/hooks/participants/use-bulk-create-participants';
+import { useCreatePayment } from '@/hooks/payment/use-create-payment';
+import type { APIResponseError } from '@/types/api';
+import type { SnapPaymentData } from '@/types/omits';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import {
-  DRAFT_STORAGE_KEY,
-  INITIAL_FORM_STATE,
-  PRICING_CONFIG,
-} from '../lib/constants';
+import { toast } from 'sonner';
+import { DRAFT_STORAGE_KEY, INITIAL_FORM_STATE } from '../lib/constants';
 import { calculateRegistrationPrice } from '../lib/pricing';
 import type {
   CampusData,
@@ -30,21 +31,12 @@ function validateEmail(email: string): boolean {
 
 function validateCampus(data: CampusData): FieldErrors {
   const errors: FieldErrors = {};
-  if (!data.namaLengkap.trim())
-    errors.namaLengkap = 'Nama lengkap wajib diisi.';
-  if (!validateEmail(data.email)) errors.email = 'Format email tidak valid.';
-  if (data.noWhatsapp.replace(/\D/g, '').length < 9) {
-    errors.noWhatsapp = 'Nomor WhatsApp minimal 9 digit.';
-  }
   if (!data.kampus.trim()) errors.kampus = 'Nama kampus wajib diisi.';
-  if (!data.provinsi) errors.provinsi = 'Pilih provinsi terlebih dahulu.';
-  if (!data.kota) errors.kota = 'Pilih kota/kabupaten terlebih dahulu.';
+  if (!data.alamatKampus.trim()) {
+    errors.alamatKampus = 'Alamat kampus wajib diisi.';
+  }
   if (!/^\d{5}$/.test(data.kodePos.trim())) {
     errors.kodePos = 'Kode pos harus 5 digit angka.';
-  }
-  if (!data.jenjang) errors.jenjang = 'Pilih jenjang pendidikan.';
-  if (!data.buktiIdentitas) {
-    errors.buktiIdentitas = 'Unggah bukti nomor identitas.';
   }
   if (!data.setujuSyarat) {
     errors.setujuSyarat = 'Anda harus menyetujui syarat & ketentuan.';
@@ -57,17 +49,11 @@ function validateParticipant(data: ParticipantData): FieldErrors {
   if (!data.namaLengkap.trim())
     errors.namaLengkap = 'Nama lengkap wajib diisi.';
   if (!data.nim.trim()) errors.nim = 'NIM wajib diisi.';
-  if (!data.jenjang) errors.jenjang = 'Pilih jenjang pendidikan.';
-  if (!data.semester) errors.semester = 'Pilih semester saat ini.';
-  if (!data.tanggalLahir.trim()) {
-    errors.tanggalLahir = 'Tanggal lahir wajib diisi.';
-  }
-  if (!data.jenisKelamin) errors.jenisKelamin = 'Pilih jenis kelamin.';
   if (!validateEmail(data.email)) errors.email = 'Format email tidak valid.';
   if (data.noWhatsapp.replace(/\D/g, '').length < 9) {
     errors.noWhatsapp = 'Nomor WhatsApp minimal 9 digit.';
   }
-  if (!data.buktiIdentitas) {
+  if (!data.buktiIdentitas?.key) {
     errors.buktiIdentitas = 'Unggah bukti nomor identitas peserta.';
   }
   return errors;
@@ -76,9 +62,6 @@ function validateParticipant(data: ParticipantData): FieldErrors {
 function validatePayment(data: PaymentData): FieldErrors {
   const errors: FieldErrors = {};
   if (!data.metode) errors.metode = 'Pilih metode pembayaran.';
-  if (!data.buktiPembayaran) {
-    errors.buktiPembayaran = 'Unggah bukti pembayaran terlebih dahulu.';
-  }
   if (!data.setujuPernyataan) {
     errors.setujuPernyataan =
       'Centang pernyataan persetujuan sebelum mengirim.';
@@ -96,9 +79,12 @@ export function useRegistrationForm() {
   const [draftSaved, setDraftSaved] = useState(false);
   const [isHydrated, setIsHydrated] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
-  const [promoStatus, setPromoStatus] = useState<
-    'idle' | 'loading' | 'valid' | 'invalid'
-  >('idle');
+  const [paymentResult, setPaymentResult] = useState<SnapPaymentData | null>(
+    null,
+  );
+
+  const bulkCreateMutation = useBulkCreateParticipants();
+  const createPaymentMutation = useCreatePayment();
 
   // Hydrate draft from localStorage once on mount
   useEffect(() => {
@@ -121,9 +107,6 @@ export function useRegistrationForm() {
             ],
             payment: { ...INITIAL_FORM_STATE.payment, ...parsed.payment },
           });
-          if (parsed.payment.promoApplied) {
-            setPromoStatus('valid');
-          }
           setDraftSaved(true);
         }
       }
@@ -157,8 +140,8 @@ export function useRegistrationForm() {
   }, [activeSection]);
 
   const pricing = useMemo(
-    () => calculateRegistrationPrice(form.payment.promoApplied),
-    [form.payment.promoApplied],
+    () => calculateRegistrationPrice(form.payment.metode),
+    [form.payment.metode],
   );
 
   const clearFieldError = useCallback((field: string) => {
@@ -177,11 +160,9 @@ export function useRegistrationForm() {
         campus: {
           ...prev.campus,
           [key]: value,
-          ...(key === 'provinsi' ? { kota: '' } : {}),
         },
       }));
       clearFieldError(key);
-      if (key === 'provinsi') clearFieldError('kota');
     },
     [clearFieldError],
   );
@@ -221,36 +202,9 @@ export function useRegistrationForm() {
         },
       }));
       clearFieldError(key);
-      if (key === 'kodePromo') {
-        setPromoStatus('idle');
-      }
     },
     [clearFieldError],
   );
-
-  const applyPromoCode = useCallback(() => {
-    const code = form.payment.kodePromo.trim().toUpperCase();
-    if (!code) {
-      setPromoStatus('invalid');
-      setForm((prev) => ({
-        ...prev,
-        payment: { ...prev.payment, promoApplied: false },
-      }));
-      return;
-    }
-
-    setPromoStatus('loading');
-    window.setTimeout(() => {
-      const isValid = (
-        PRICING_CONFIG.validPromoCodes as readonly string[]
-      ).includes(code);
-      setPromoStatus(isValid ? 'valid' : 'invalid');
-      setForm((prev) => ({
-        ...prev,
-        payment: { ...prev.payment, promoApplied: isValid },
-      }));
-    }, 250);
-  }, [form.payment.kodePromo]);
 
   const markCompleted = useCallback((section: SubSectionId) => {
     setCompletedSections((prev) =>
@@ -272,6 +226,15 @@ export function useRegistrationForm() {
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
       return;
+    }
+
+    if (activeSection === 'participant-2') {
+      const email1 = form.participants[0].email.trim().toLowerCase();
+      const email2 = form.participants[1].email.trim().toLowerCase();
+      if (email1 && email1 === email2) {
+        setErrors({ email: 'Email Peserta 1 dan Peserta 2 tidak boleh sama.' });
+        return;
+      }
     }
 
     setErrors({});
@@ -317,12 +280,13 @@ export function useRegistrationForm() {
     try {
       window.localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(form));
       setDraftSaved(true);
+      toast.success('Draft pendaftaran MISSION berhasil disimpan.');
     } catch {
       // Abaikan jika storage penuh
     }
   }, [form]);
 
-  const handleSubmit = useCallback(() => {
+  const handleSubmit = useCallback(async () => {
     const validationErrors = validatePayment(form.payment);
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
@@ -330,34 +294,70 @@ export function useRegistrationForm() {
     }
 
     setErrors({});
-    markCompleted('payment');
-
-    const payload = {
-      ...form,
-      pricing,
-      submittedAt: new Date().toISOString(),
-    };
-
-    // biome-ignore lint/suspicious/noConsoleLog: mock submit payload
-    console.log('MISSION 19th Registration Payload:', payload);
 
     try {
-      window.localStorage.removeItem(DRAFT_STORAGE_KEY);
-    } catch {
-      // Abaikan
-    }
+      const bulkRes = await bulkCreateMutation.mutateAsync({
+        postal: Number(form.campus.kodePos),
+        instance_name: form.campus.kampus.trim(),
+        instance_address: form.campus.alamatKampus.trim(),
+        status: 'PAYMENT',
+        type: 'MISSION',
+        sub_type: 'MISSION',
+        participants: form.participants.map((p) => ({
+          name: p.namaLengkap.trim(),
+          email: p.email.trim(),
+          phone: p.noWhatsapp.trim(),
+          is_omits_class: false,
+          my_its_pass: '',
+          participant_detail: {
+            student_id: p.nim.trim(),
+            student_id_url: p.buktiIdentitas?.key || '',
+            guardian_phone: p.noWali.trim(),
+          },
+        })),
+      });
 
-    setIsSubmitted(true);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [form, markCompleted, pricing]);
+      const paymentRes = await createPaymentMutation.mutateAsync({
+        payload: {
+          payment_method: form.payment.metode,
+          competition_type: 'MISSION',
+          competition_sub_type: 'MISSION',
+          details: bulkRes.created_participants.map((created) => ({
+            participant_id: created.id,
+            participant_name: created.name,
+            participant_student_id: created.participant_detail.student_id,
+          })),
+        },
+      });
+
+      markCompleted('payment');
+      setPaymentResult(paymentRes);
+
+      try {
+        window.localStorage.removeItem(DRAFT_STORAGE_KEY);
+      } catch {
+        // Abaikan
+      }
+
+      setIsSubmitted(true);
+      toast.success('Pendaftaran tim MISSION berhasil dibuat!');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (error) {
+      const apiErr = error as APIResponseError;
+      const msg =
+        apiErr?.response?.data?.message ||
+        'Gagal mengirim pendaftaran. Pastikan Anda sudah login dan seluruh data valid.';
+      toast.error(msg);
+    }
+  }, [bulkCreateMutation, createPaymentMutation, form, markCompleted]);
 
   const resetForm = useCallback(() => {
     setForm(INITIAL_FORM_STATE);
     setActiveSection('campus');
     setCompletedSections([]);
     setErrors({});
-    setPromoStatus('idle');
     setIsSubmitted(false);
+    setPaymentResult(null);
     setDraftSaved(false);
   }, []);
 
@@ -369,12 +369,13 @@ export function useRegistrationForm() {
     errors,
     draftSaved,
     isSubmitted,
-    promoStatus,
+    isSubmitting:
+      bulkCreateMutation.isPending || createPaymentMutation.isPending,
+    paymentResult,
     pricing,
     updateCampus,
     updateParticipant,
     updatePayment,
-    applyPromoCode,
     handleNext,
     handleBack,
     canNavigateTo,

@@ -8,8 +8,28 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
-import { PANDUAN_STEPS } from '../lib/mock-data';
 import type { AktivitasVerifikasi, PesertaPenyisihan } from '../types';
+
+const PANDUAN_STEPS = [
+  {
+    nomor: '01',
+    judul: 'Cari data peserta',
+    deskripsi:
+      'Masukkan nomor peserta, nama lengkap, atau nama sekolah pada kolom pencarian untuk menampilkan kartu verifikasi.',
+  },
+  {
+    nomor: '02',
+    judul: 'Cocokkan identitas fisik',
+    deskripsi:
+      'Periksa kesesuaian nama lengkap, nomor peserta, asal sekolah, dan NISN/NIM dengan kartu identitas.',
+  },
+  {
+    nomor: '03',
+    judul: 'Tandai telah registrasi',
+    deskripsi:
+      'Tekan tombol "Tandai Telah Registrasi" jika seluruh data valid untuk memperbarui status peserta di database.',
+  },
+];
 
 interface PanduanModalProps {
   open: boolean;
@@ -29,7 +49,7 @@ export function PanduanModal({ open, onOpenChange }: PanduanModalProps) {
             PANDUAN VERIFIKASI
           </p>
           <DialogTitle className="font-montserrat mt-1 text-[20px] font-extrabold text-[#141414]">
-            Prosedur Registrasi Ulang Finalis
+            Prosedur Registrasi Ulang Peserta
           </DialogTitle>
           <DialogDescription className="text-[13px] text-[#737373]">
             Ikuti tiga langkah berikut saat memverifikasi kehadiran peserta di
@@ -82,7 +102,7 @@ export function ProfileModal({
               className="h-1.5 w-1.5 rounded-full bg-[#F25C14]"
               aria-hidden="true"
             />
-            PROFIL FINALIS
+            PROFIL PESERTA
           </p>
           <DialogTitle className="font-montserrat mt-1 text-[20px] font-extrabold text-[#141414]">
             {peserta.nama}
@@ -104,11 +124,19 @@ export function ProfileModal({
             <dd className="font-bold text-[#141414]">{peserta.jenjang}</dd>
           </div>
           <div className="flex items-center justify-between rounded-xl bg-[#FAFAF8] px-4 py-2.5">
-            <dt className="text-[#737373]">Ruang Ujian</dt>
-            <dd className="font-bold text-[#141414]">{peserta.ruangUjian}</dd>
+            <dt className="text-[#737373]">NISN / NIM</dt>
+            <dd className="font-bold text-[#141414]">{peserta.studentId}</dd>
           </div>
           <div className="flex items-center justify-between rounded-xl bg-[#FAFAF8] px-4 py-2.5">
-            <dt className="text-[#737373]">Status Verifikasi</dt>
+            <dt className="text-[#737373]">Email</dt>
+            <dd className="font-bold text-[#141414]">{peserta.email}</dd>
+          </div>
+          <div className="flex items-center justify-between rounded-xl bg-[#FAFAF8] px-4 py-2.5">
+            <dt className="text-[#737373]">No. WhatsApp</dt>
+            <dd className="font-bold text-[#141414]">{peserta.telepon}</dd>
+          </div>
+          <div className="flex items-center justify-between rounded-xl bg-[#FAFAF8] px-4 py-2.5">
+            <dt className="text-[#737373]">Status</dt>
             <dd
               className={cn(
                 'font-bold',
@@ -117,26 +145,10 @@ export function ProfileModal({
                   : 'text-[#B45309]',
               )}
             >
-              {peserta.status === 'terverifikasi'
-                ? 'Terverifikasi'
-                : 'Menunggu'}
-            </dd>
-          </div>
-          <div className="flex items-center justify-between rounded-xl bg-[#FAFAF8] px-4 py-2.5">
-            <dt className="text-[#737373]">Kehadiran Final</dt>
-            <dd className="font-bold text-[#141414]">
-              {peserta.teregistrasi
-                ? `Sudah Registrasi (${peserta.waktuRegistrasi ?? 'baru saja'})`
-                : 'Belum Ditandai'}
+              {peserta.tahap}
             </dd>
           </div>
         </dl>
-
-        {peserta.catatan ? (
-          <p className="mt-2 rounded-2xl border border-[#EFEFEA] bg-[#FAFAF8] px-4 py-3 text-[12px] leading-relaxed text-[#525252]">
-            {peserta.catatan}
-          </p>
-        ) : null}
       </DialogContent>
     </Dialog>
   );
@@ -164,10 +176,10 @@ export function AllActivitiesModal({
               className="h-1.5 w-1.5 rounded-full bg-[#F25C14]"
               aria-hidden="true"
             />
-            LOG VERIFIKASI
+            DAFTAR PESERTA
           </p>
           <DialogTitle className="font-montserrat mt-1 text-[20px] font-extrabold text-[#141414]">
-            Semua Aktivitas Verifikasi
+            Semua Peserta Terdaftar
           </DialogTitle>
           <DialogDescription className="text-[13px] text-[#737373]">
             Pilih salah satu peserta untuk membuka detail registrasinya.
@@ -188,9 +200,6 @@ export function AllActivitiesModal({
                   className="flex w-full items-center justify-between gap-3 rounded-xl px-2 py-3 text-left transition-colors hover:bg-[#FAFAF8]"
                 >
                   <div className="flex min-w-0 items-center gap-3">
-                    <span className="w-11 shrink-0 text-[12px] font-medium text-[#8A8A86] tabular-nums">
-                      {item.waktu}
-                    </span>
                     <span
                       className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#F5F5F3] text-[10px] font-bold text-[#525252]"
                       aria-hidden="true"

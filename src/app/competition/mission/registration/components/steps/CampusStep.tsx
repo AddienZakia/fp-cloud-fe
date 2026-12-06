@@ -1,14 +1,8 @@
 'use client';
 
-import {
-  JENJANG_OPTIONS,
-  PROVINCE_CITY_MAP,
-  PROVINCE_OPTIONS,
-} from '../../lib/constants';
+import { useGetRegion } from '@/hooks/regions/use-get-region';
 import type { CampusData, FieldErrors } from '../../types';
 import { CheckboxField } from '../fields/CheckboxField';
-import { FileUpload } from '../fields/FileUpload';
-import { SelectField } from '../fields/SelectField';
 import { TextField } from '../fields/TextField';
 
 interface CampusStepProps {
@@ -24,10 +18,9 @@ export function CampusStep({
   draftSaved,
   onChange,
 }: CampusStepProps) {
-  const cityOptions = (PROVINCE_CITY_MAP[data.provinsi] ?? []).map((city) => ({
-    value: city,
-    label: city,
-  }));
+  const { data: regionData, isLoading: isRegionLoading } = useGetRegion(
+    data.kodePos,
+  );
 
   return (
     <div className="space-y-5">
@@ -44,7 +37,7 @@ export function CampusStep({
             Data Kampus
           </h2>
           <p className="mt-1 text-[13px] text-[#737373]">
-            Lengkapi informasi akun dan kontak yang dapat dihubungi panitia.
+            Lengkapi informasi asal perguruan tinggi dan kode pos tim Anda.
           </p>
         </div>
 
@@ -61,66 +54,12 @@ export function CampusStep({
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <TextField
-          id="campus-nama"
-          label="Nama Lengkap"
-          value={data.namaLengkap}
-          onChange={(val) => onChange('namaLengkap', val)}
-          placeholder="Nadia Putri Ramadhani"
-          error={errors.namaLengkap}
-        />
-
-        <TextField
-          id="campus-email"
-          label="Email"
-          type="email"
-          inputMode="email"
-          value={data.email}
-          onChange={(val) => onChange('email', val)}
-          placeholder="nadia@email.com"
-          error={errors.email}
-        />
-
-        <TextField
-          id="campus-wa"
-          label="No. WhatsApp"
-          type="tel"
-          inputMode="tel"
-          value={data.noWhatsapp}
-          onChange={(val) => onChange('noWhatsapp', val)}
-          placeholder="0812 3456 7890"
-          error={errors.noWhatsapp}
-        />
-
-        <TextField
           id="campus-univ"
           label="Kampus / Universitas"
           value={data.kampus}
           onChange={(val) => onChange('kampus', val)}
-          placeholder="Universitas Indonesia"
+          placeholder="Institut Teknologi Sepuluh Nopember"
           error={errors.kampus}
-        />
-      </div>
-
-      <div className="grid grid-cols-2 gap-3 sm:gap-4">
-        <SelectField
-          id="campus-provinsi"
-          label="Provinsi"
-          value={data.provinsi}
-          onChange={(val) => onChange('provinsi', val)}
-          options={PROVINCE_OPTIONS}
-          placeholder="Jawa Barat"
-          error={errors.provinsi}
-        />
-
-        <SelectField
-          id="campus-kota"
-          label="Kota / Kabupaten"
-          value={data.kota}
-          onChange={(val) => onChange('kota', val)}
-          options={cityOptions}
-          placeholder="Kota Bandung"
-          disabled={!data.provinsi}
-          error={errors.kota}
         />
 
         <TextField
@@ -132,30 +71,39 @@ export function CampusStep({
           onChange={(val) =>
             onChange('kodePos', val.replace(/\D/g, '').slice(0, 5))
           }
-          placeholder="40123"
+          placeholder="60111"
           error={errors.kodePos}
-        />
-
-        <SelectField
-          id="campus-jenjang"
-          label="Jenjang"
-          value={data.jenjang}
-          onChange={(val) => onChange('jenjang', val)}
-          options={JENJANG_OPTIONS}
-          placeholder="S1 / D3 / D4"
-          error={errors.jenjang}
         />
       </div>
 
-      <FileUpload
-        id="campus-identitas"
-        title="Upload Bukti Nomor Identitas"
-        subtitle="Format JPG, JPEG, PNG, atau PDF · Maks 3 MB"
-        rightBadgeText="Maks 3 MB"
-        value={data.buktiIdentitas}
-        onChange={(file) => onChange('buktiIdentitas', file)}
-        error={errors.buktiIdentitas}
+      <TextField
+        id="campus-alamat"
+        label="Alamat Kampus"
+        value={data.alamatKampus}
+        onChange={(val) => onChange('alamatKampus', val)}
+        placeholder="Jl. Teknik Kimia, Keputih, Kec. Sukolilo, Surabaya"
+        error={errors.alamatKampus}
       />
+
+      {data.kodePos.length === 5 ? (
+        <div className="rounded-2xl border border-[#E6E5E1] bg-[#FAFAF8] px-4 py-3 text-[12px] text-[#525252]">
+          {isRegionLoading ? (
+            <span>Memeriksa wilayah kode pos...</span>
+          ) : regionData ? (
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span>
+                {regionData.district}, {regionData.regency},{' '}
+                {regionData.province}
+              </span>
+              <span className="rounded-full bg-[#FDE9DD] px-2.5 py-0.5 text-[10px] font-bold text-[#F26B1D] uppercase">
+                {regionData.region}
+              </span>
+            </div>
+          ) : (
+            <span>Kode pos {data.kodePos} siap didaftarkan.</span>
+          )}
+        </div>
+      ) : null}
 
       <CheckboxField
         id="campus-syarat"

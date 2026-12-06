@@ -1,7 +1,8 @@
 'use client';
 
-import { cariPeserta } from '@/lib/mock-pengumuman';
+import { useCheckAnnouncement } from '@/hooks/participants/use-get-announcement';
 import { cn } from '@/lib/utils';
+import { APIResponseError } from '@/types/api';
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -19,7 +20,8 @@ export function CekStatusForm() {
   const [nomorPeserta, setNomorPeserta] = useState('');
   const [kodePos, setKodePos] = useState('');
   const [errors, setErrors] = useState<FormErrors>({});
-  const [isLoading, setIsLoading] = useState(false);
+
+  const checkAnnouncement = useCheckAnnouncement();
 
   const handleNomorChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const digitsOnly = e.target.value.replace(/\D/g, '').slice(0, 9);
@@ -45,7 +47,7 @@ export function CekStatusForm() {
     }
   };
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     const nextErrors: FormErrors = {};
@@ -63,30 +65,30 @@ export function CekStatusForm() {
     }
 
     setErrors({});
-    setIsLoading(true);
 
-    // Simulasi jeda singkat pengecekan sebelum navigasi
-    // TODO: ganti dengan API call async saat backend pengumuman tersedia
-    window.setTimeout(() => {
-      const peserta = cariPeserta(nomorPeserta, kodePos);
+    try {
+      const peserta = await checkAnnouncement.mutateAsync({
+        participant_number: nomorPeserta,
+        postal: Number(kodePos),
+      });
 
-      if (!peserta) {
-        setErrors({
-          notFound:
-            'Data peserta tidak ditemukan. Pastikan nomor peserta dan kode pos sudah sesuai.',
-        });
-        setIsLoading(false);
-        return;
-      }
-
-      const targetPath =
-        peserta.status === 'lolos'
-          ? `/pengumuman/lolos?no=${encodeURIComponent(peserta.nomorPeserta)}`
-          : `/pengumuman/gagal?no=${encodeURIComponent(peserta.nomorPeserta)}`;
+      const isLolos = peserta.result === 'Lolos';
+      const query = `no=${encodeURIComponent(peserta.participant_number)}&postal=${encodeURIComponent(kodePos)}`;
+      const targetPath = isLolos
+        ? `/pengumuman/lolos?${query}`
+        : `/pengumuman/gagal?${query}`;
 
       router.push(targetPath);
-    }, 250);
+    } catch (error) {
+      const apiErr = error as APIResponseError;
+      const msg =
+        apiErr?.response?.data?.message ||
+        'Data peserta tidak ditemukan. Pastikan nomor peserta dan kode pos sudah sesuai.';
+      setErrors({ notFound: msg });
+    }
   };
+
+  const isLoading = checkAnnouncement.isPending;
 
   return (
     <div className="rounded-3xl border border-[#E6E5E1] bg-white p-6 shadow-[0_14px_40px_rgba(20,20,20,0.05)] sm:p-7">
@@ -217,10 +219,6 @@ export function CekStatusForm() {
             <ArrowRight className="h-4 w-4" />
           </span>
         </button>
-
-        <p className="text-[11px] leading-relaxed text-[#8A8A86]">
-          Data diproses sesuai kebijakan privasi panitia OMITS.
-        </p>
       </form>
 
       <div className="mt-5 flex items-center justify-between border-t border-[#EFEFEA] pt-4 text-[12px]">

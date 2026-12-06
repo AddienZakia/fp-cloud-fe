@@ -26,17 +26,8 @@ export function PriceSummary({ pricing }: PriceSummaryProps) {
           </div>
         ) : null}
 
-        {pricing.promoDiscount > 0 ? (
-          <div className="flex items-center justify-between gap-4">
-            <dt className="text-[#737373]">Kode promo</dt>
-            <dd className="font-semibold text-[#F26B1D]">
-              −{formatRupiah(pricing.promoDiscount)}
-            </dd>
-          </div>
-        ) : null}
-
         <div className="flex items-center justify-between gap-4">
-          <dt className="text-[#737373]">Biaya admin</dt>
+          <dt className="text-[#737373]">Biaya admin / layanan</dt>
           <dd className="font-semibold text-[#F26B1D]">
             {formatRupiah(pricing.adminFee)}
           </dd>

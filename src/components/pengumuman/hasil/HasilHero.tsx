@@ -1,11 +1,13 @@
 import { Eyebrow } from '@/components/pengumuman/Eyebrow';
-import type { StatusKelolosan } from '@/lib/mock-pengumuman';
+import type { CompetitionType, SubCompetitionType } from '@/types/omits';
 import { Check } from 'lucide-react';
+
+export type StatusKelolosan = 'lolos' | 'gagal';
 
 interface HasilHeroProps {
   status: StatusKelolosan;
-  peringkat: number;
-  totalPeserta: number;
+  type: CompetitionType;
+  subType: SubCompetitionType;
 }
 
 const HERO_CONFIG: Record<
@@ -13,18 +15,15 @@ const HERO_CONFIG: Record<
   {
     headline: string;
     subtitle: string;
-    rankUnit: string;
   }
 > = {
   lolos: {
     headline: 'LOLOS SEMI FINAL',
-    subtitle: 'Selamat! Kamu melaju ke babak final OMITS 19th.',
-    rankUnit: 'finalis',
+    subtitle: 'Selamat! Kamu melaju ke babak selanjutnya OMITS 19th.',
   },
   gagal: {
     headline: 'BELUM LOLOS',
     subtitle: 'Terima kasih sudah berjuang di babak semi final OMITS 19th.',
-    rankUnit: 'peserta',
   },
 };
 
@@ -50,9 +49,8 @@ function StatusBadgeCircle({ status }: { status: StatusKelolosan }) {
   );
 }
 
-export function HasilHero({ status, peringkat, totalPeserta }: HasilHeroProps) {
+export function HasilHero({ status, type, subType }: HasilHeroProps) {
   const config = HERO_CONFIG[status];
-  const formattedTotal = totalPeserta.toLocaleString('id-ID');
 
   return (
     <div className="bg-[#141414] px-6 py-7 text-white sm:px-8 sm:py-8 lg:px-10 lg:py-9">
@@ -60,7 +58,7 @@ export function HasilHero({ status, peringkat, totalPeserta }: HasilHeroProps) {
         <div className="min-w-0 flex-1">
           <div className="flex items-center justify-between gap-4">
             <Eyebrow className="text-[#A3A3A3]">
-              HASIL SEMI FINAL · 2026
+              HASIL SEMI FINAL · {type} {subType}
             </Eyebrow>
             <div className="md:hidden">
               <StatusBadgeCircle status={status} />
@@ -74,33 +72,10 @@ export function HasilHero({ status, peringkat, totalPeserta }: HasilHeroProps) {
           <p className="mt-2.5 text-[13px] leading-relaxed text-[#A3A3A3] sm:text-[14px]">
             {config.subtitle}
           </p>
-
-          {/* Mobile inline rank */}
-          <div className="mt-5 flex items-baseline gap-2.5 md:hidden">
-            <span className="text-[11px] font-medium text-[#8A8A86]">
-              Peringkat
-            </span>
-            <span className="font-montserrat text-[26px] leading-none font-black tracking-[-0.02em] text-white">
-              #{peringkat}
-            </span>
-            <span className="text-[11px] font-medium text-[#8A8A86]">
-              dari {formattedTotal} {config.rankUnit}
-            </span>
-          </div>
         </div>
 
-        {/* Desktop right badge + rank stack */}
         <div className="hidden shrink-0 items-center gap-4 md:flex">
           <StatusBadgeCircle status={status} />
-          <div>
-            <p className="text-[11px] font-medium text-[#8A8A86]">Peringkat</p>
-            <p className="font-montserrat mt-0.5 text-[30px] leading-none font-black tracking-[-0.02em] text-white lg:text-[32px]">
-              #{peringkat}
-            </p>
-            <p className="mt-1 text-[11px] font-medium text-[#8A8A86]">
-              dari {formattedTotal} {config.rankUnit}
-            </p>
-          </div>
         </div>
       </div>
     </div>

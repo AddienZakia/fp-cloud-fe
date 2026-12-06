@@ -1,6 +1,7 @@
 'use client';
 
-import { CheckCircle2 } from 'lucide-react';
+import { ArrowRight, CheckCircle2 } from 'lucide-react';
+import Link from 'next/link';
 import { useRegistrationForm } from '../hooks/useRegistrationForm';
 import { PageHeading } from './PageHeading';
 import { RegistrationHeader } from './RegistrationHeader';
@@ -21,12 +22,12 @@ export function RegistrationWizard() {
     errors,
     draftSaved,
     isSubmitted,
-    promoStatus,
+    isSubmitting,
+    paymentResult,
     pricing,
     updateCampus,
     updateParticipant,
     updatePayment,
-    applyPromoCode,
     handleNext,
     handleBack,
     canNavigateTo,
@@ -49,19 +50,36 @@ export function RegistrationWizard() {
               <CheckCircle2 className="h-7 w-7" aria-hidden="true" />
             </span>
             <h2 className="font-montserrat mt-4 text-[24px] font-black tracking-[-0.025em] text-[#111111] sm:text-[28px]">
-              Pendaftaran Tim Berhasil Dikirim!
+              Pendaftaran Tim Berhasil Dibuat!
             </h2>
             <p className="mx-auto mt-2 max-w-[480px] text-[14px] leading-relaxed text-[#737373]">
-              Terima kasih telah mendaftar MISSION 19th. Panitia akan
-              memverifikasi data dan bukti pembayaran Anda maksimal 1×24 jam.
+              Invoice{' '}
+              <span className="font-bold text-[#141414]">
+                {paymentResult?.invoice_number}
+              </span>{' '}
+              telah dibuat. Silakan lanjutkan ke halaman pembayaran untuk
+              menyelesaikan registrasi tim MISSION 19th.
             </p>
-            <button
-              type="button"
-              onClick={resetForm}
-              className="mt-6 cursor-pointer rounded-full bg-[#F26B1D] px-6 py-3 text-[13px] font-semibold text-white transition-colors hover:bg-[#DC4E0B]"
-            >
-              Daftarkan Tim Lain
-            </button>
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+              {paymentResult?.redirect_url ? (
+                <Link
+                  href={paymentResult.redirect_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full bg-[#F26B1D] px-6 py-3 text-[13px] font-semibold text-white transition-colors hover:bg-[#DC4E0B]"
+                >
+                  <span>Lanjutkan Pembayaran</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              ) : null}
+              <button
+                type="button"
+                onClick={resetForm}
+                className="cursor-pointer rounded-full border border-[#E6E5E1] bg-white px-6 py-3 text-[13px] font-semibold text-[#141414] transition-colors hover:bg-[#F5F5F3]"
+              >
+                Daftarkan Tim Lain
+              </button>
+            </div>
           </section>
         ) : (
           <>
@@ -117,10 +135,8 @@ export function RegistrationWizard() {
                     <PaymentStep
                       data={form.payment}
                       pricing={pricing}
-                      promoStatus={promoStatus}
                       errors={errors}
                       onChange={updatePayment}
-                      onApplyPromo={applyPromoCode}
                     />
                   ) : null}
                 </div>
@@ -128,6 +144,7 @@ export function RegistrationWizard() {
 
               <WizardFooter
                 activeSection={activeSection}
+                isSubmitting={isSubmitting}
                 onBack={handleBack}
                 onNext={handleNext}
                 onSubmit={handleSubmit}

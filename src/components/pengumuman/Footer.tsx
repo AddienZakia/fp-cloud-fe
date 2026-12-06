@@ -6,10 +6,10 @@ interface FooterProps {
 }
 
 const MENU_LINKS = [
-  { label: 'Beranda', href: '/' },
   { label: 'Pengumuman', href: '/pengumuman' },
   { label: 'Panduan', href: '/pengumuman#panduan' },
   { label: 'FAQ', href: '/pengumuman#faq' },
+  { label: 'Masuk', href: '/auth' },
 ];
 
 const KOMPETISI_LINKS = [
@@ -43,8 +43,7 @@ export function Footer({ variant = 'main' }: FooterProps) {
             <div className="col-span-5 pr-8">
               <BrandLogo />
               <p className="mt-4 max-w-[300px] text-[13px] leading-relaxed text-[#737373]">
-                Platform resmi Olimpiade Matematika dan Ilmu Pengetahuan Sosial
-                ke-19. Dipercaya 48 region di seluruh Indonesia.
+                Platform resmi Olimpiade Matematika ITS ke-19 (OMITS 19th).
               </p>
               <div className="mt-6 flex items-center gap-2.5">
                 {SOCIALS.map((social) => (
@@ -131,18 +130,20 @@ export function Footer({ variant = 'main' }: FooterProps) {
         {variant === 'main' ? (
           <>
             <p className="mt-3.5 text-[12px] leading-relaxed text-[#9CA3AF]">
-              Platform resmi Olimpiade Matematika dan Ilmu Pengetahuan Sosial
-              ke-19. Dipercaya 48 region di seluruh Indonesia.
+              Platform resmi Olimpiade Matematika ITS ke-19 (OMITS 19th).
             </p>
             <nav
               aria-label="Navigasi footer seluler"
               className="mt-5 flex items-center gap-6 text-[12px] font-medium text-[#D4D4D4]"
             >
-              <Link href="/" className="hover:text-white">
-                Beranda
-              </Link>
               <Link href="/pengumuman" className="hover:text-white">
                 Pengumuman
+              </Link>
+              <Link
+                href="/competition/omits/registration"
+                className="hover:text-white"
+              >
+                Daftar
               </Link>
               <Link href="/pengumuman#faq" className="hover:text-white">
                 FAQ

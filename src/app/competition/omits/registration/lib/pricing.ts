@@ -1,33 +1,42 @@
-import type { RegistrationScheme } from '../types';
+import type {
+  OmitsSubType,
+  PaymentMethodId,
+  RegistrationScheme,
+} from '../types';
 import { PRICING_CONFIG } from './constants';
 
 export interface PriceBreakdown {
+  unitPrice: number;
   participantCount: number;
   baseTotal: number;
   bundleDiscount: number;
-  promoDiscount: number;
   adminFee: number;
   grandTotal: number;
 }
 
 export function calculateOmitsRegistrationPrice(
   scheme: RegistrationScheme,
-  promoApplied: boolean,
+  subType: OmitsSubType | '',
+  paymentMethod: PaymentMethodId,
 ): PriceBreakdown {
+  const unitPrice = subType ? PRICING_CONFIG.prices[subType] : 85000;
   const participantCount =
     scheme === 'bundle' ? PRICING_CONFIG.bundleParticipantCount : 1;
-  const baseTotal = PRICING_CONFIG.pricePerParticipant * participantCount;
+  const baseTotal = unitPrice * participantCount;
   const bundleDiscount =
     scheme === 'bundle' ? PRICING_CONFIG.bundleDiscount : 0;
-  const promoDiscount = promoApplied ? PRICING_CONFIG.promoDiscount : 0;
-  const adminFee = PRICING_CONFIG.adminFee;
-  const grandTotal = baseTotal - bundleDiscount - promoDiscount + adminFee;
+  const totalAfterDiscount = baseTotal - bundleDiscount;
+  const adminFee =
+    paymentMethod === 'VA'
+      ? PRICING_CONFIG.vaAdminFee
+      : Math.floor((totalAfterDiscount * 2) / 100);
+  const grandTotal = totalAfterDiscount + adminFee;
 
   return {
+    unitPrice,
     participantCount,
     baseTotal,
     bundleDiscount,
-    promoDiscount,
     adminFee,
     grandTotal,
   };

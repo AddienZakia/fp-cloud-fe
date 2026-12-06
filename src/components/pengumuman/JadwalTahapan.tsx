@@ -6,7 +6,7 @@ import { Eyebrow } from './Eyebrow';
 interface StageItem {
   number: string;
   title: string;
-  date: string;
+  date?: string;
   description: string;
   isCurrent?: boolean;
   badgeText?: string;
@@ -16,25 +16,22 @@ const STAGES: StageItem[] = [
   {
     number: '01',
     title: 'Pendaftaran',
-    date: '1 SEP – 30 OKT 2026',
     description:
       'Registrasi individu maupun bundle lima peserta untuk seluruh region.',
   },
   {
     number: '02',
     title: 'Semi Final',
-    date: '14 NOV 2026',
     description:
-      'Ujian daring serentak. Hasil resmi dapat dicek melalui halaman ini.',
+      'Hasil resmi kelolosan babak semi final dapat dicek melalui halaman ini.',
     isCurrent: true,
     badgeText: 'SEDANG BERLANGSUNG',
   },
   {
     number: '03',
     title: 'Final',
-    date: '12 DES 2026',
     description:
-      'Babak puncak di Jakarta. Peserta terverifikasi akan dihubungi panitia.',
+      'Babak puncak OMITS 19th. Informasi teknis tersedia melalui SK dan grup resmi finalis.',
   },
 ];
 
@@ -98,9 +95,11 @@ export function JadwalTahapan() {
                   </span>
                 ) : (
                   <>
-                    <span className="rounded-full bg-[#FDE8DD] px-2.5 py-1 text-[9px] font-bold tracking-[0.06em] text-[#F25C14] uppercase lg:hidden">
-                      {stage.date}
-                    </span>
+                    {stage.date ? (
+                      <span className="rounded-full bg-[#FDE8DD] px-2.5 py-1 text-[9px] font-bold tracking-[0.06em] text-[#F25C14] uppercase lg:hidden">
+                        {stage.date}
+                      </span>
+                    ) : null}
                     <span
                       className="hidden h-7 w-7 items-center justify-center rounded-full border border-[#E6E5E1] text-[#737373] lg:inline-flex"
                       aria-hidden="true"
@@ -120,15 +119,16 @@ export function JadwalTahapan() {
                 {stage.title}
               </h3>
 
-              {/* Desktop date below title */}
-              <p
-                className={cn(
-                  'mt-1.5 hidden text-[11px] font-bold tracking-[0.06em] uppercase lg:block',
-                  stage.isCurrent ? 'text-[#A3A3A3]' : 'text-[#F25C14]',
-                )}
-              >
-                {stage.date}
-              </p>
+              {stage.date ? (
+                <p
+                  className={cn(
+                    'mt-1.5 hidden text-[11px] font-bold tracking-[0.06em] uppercase lg:block',
+                    stage.isCurrent ? 'text-[#A3A3A3]' : 'text-[#F25C14]',
+                  )}
+                >
+                  {stage.date}
+                </p>
+              ) : null}
 
               <p
                 className={cn(
