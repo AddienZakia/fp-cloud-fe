@@ -1,4 +1,4 @@
-name: CI/CD Frontend to GHCR & K3s
+name: Frontend CI
 
 on:
   push:
@@ -11,7 +11,6 @@ on:
 
 permissions:
   contents: read
-  packages: write
 
 jobs:
   lint-typecheck-build:
@@ -29,12 +28,12 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: '22'
           cache: pnpm
 
       - name: Install dependencies
         env:
-          HUSKY: "0"
+          HUSKY: '0'
         run: pnpm install --frozen-lockfile
 
       - name: Run Biome lint & format check
@@ -46,85 +45,5 @@ jobs:
       - name: Build Next.js production bundle
         env:
           NEXT_PUBLIC_RUN_MODE: production
-          NEXT_PUBLIC_API_URL_PROD: ${{ vars.NEXT_PUBLIC_API_URL_PROD || '/api/v1' }}
+          NEXT_PUBLIC_API_URL_PROD: /api/v1
         run: pnpm run build
-
-  build-and-push:
-    name: Build & Push Image to GHCR
-    needs: lint-typecheck-build
-    if: github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
-    outputs:
-      image_uri: ${{ steps.meta.outputs.image_uri }}
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Compute lowercase GHCR image name
-        id: meta
-        run: |
-          REPO_LOWER=$(echo "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')
-          echo "image_name=ghcr.io/${REPO_LOWER}" >> "$GITHUB_OUTPUT"
-          echo "image_uri=ghcr.io/${REPO_LOWER}:${{ github.sha }}" >> "$GITHUB_OUTPUT"
-
-      - name: Log in to GitHub Container Registry
-        uses: docker/login-action@v3
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-
-      - name: Build and push immutable SHA image
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          push: true
-          tags: ${{ steps.meta.outputs.image_uri }}
-          build-args: |
-            NEXT_PUBLIC_RUN_MODE=production
-            NEXT_PUBLIC_API_URL_PROD=${{ vars.NEXT_PUBLIC_API_URL_PROD || '/api/v1' }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
-
-  deploy-k3s:
-    name: Deploy to K3s Cluster
-    needs: build-and-push
-    if: github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up kubectl
-        uses: azure/setup-kubectl@v4
-
-      - name: Configure kubeconfig from GitHub Secret
-        env:
-          KUBECONFIG_CONTENT: ${{ secrets.KUBECONFIG }}
-        run: |
-          if [ -z "$KUBECONFIG_CONTENT" ]; then
-            echo "::error::GitHub Secret KUBECONFIG belum diset."
-            exit 1
-          fi
-          mkdir -p "$HOME/.kube"
-          printf '%s\n' "$KUBECONFIG_CONTENT" > "$HOME/.kube/config"
-          chmod 600 "$HOME/.kube/config"
-
-      - name: Apply Kubernetes manifests & update image
-        env:
-          IMAGE_URI: ${{ needs.build-and-push.outputs.image_uri }}
-        run: |
-          kubectl apply -f k8s/namespace.yaml
-          kubectl apply -f k8s/configmap.yaml
-          kubectl apply -f k8s/service.yaml
-          kubectl apply -f k8s/ingress.yaml
-          sed -i "s|ghcr.io/addienzakia/fp-cloud-fe:<COMMIT_SHA>|${IMAGE_URI}|g" k8s/deployment.yaml
-          kubectl apply -f k8s/deployment.yaml
-
-      - name: Verify rollout status
-        run: |
-          kubectl -n cloud-app rollout status deployment/omits-fe --timeout=180s
-          kubectl -n cloud-app get pods,svc,ingress -l app=omits-fe
