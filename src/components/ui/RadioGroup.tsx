@@ -1,7 +1,7 @@
 'use client';
 
 import { cn } from '@/lib/utils';
-import { RadioGroupProps } from '@/types/components/RadioGroup';
+import type { RadioGroupProps } from '@/types/components/RadioGroup';
 import { useFormContext } from 'react-hook-form';
 import Typography from '../Typography';
 
@@ -12,19 +12,23 @@ export function RadioGroup({
   required,
   className,
 }: RadioGroupProps) {
-  const {
-    register,
-    formState: { errors },
-  } = useFormContext();
-
-  const error = errors[id];
+  const formContext = useFormContext();
+  const error = formContext ? formContext.formState.errors[id] : undefined;
+  const registration = formContext
+    ? formContext.register(id, { required })
+    : null;
 
   return (
-    <div className={cn('w-full', className)}>
+    <div className={cn('w-full space-y-2', className)}>
       {label && (
-        <Typography variant="m" className="mb-2 block">
+        <Typography
+          as="span"
+          variant="bs"
+          weight="semibold"
+          className="block text-gray-800"
+        >
           {label}
-          {required && <span className="text-danger-main">*</span>}
+          {required && <span className="ml-1 text-red-500">*</span>}
         </Typography>
       )}
 
@@ -32,15 +36,14 @@ export function RadioGroup({
         {options.map((option) => (
           <label
             key={option.value}
-            className="flex cursor-pointer items-center gap-2"
+            className="font-Lora flex cursor-pointer items-center gap-2"
           >
             <input
               type="radio"
               value={option.value}
-              {...register(id, { required })}
-              className={cn(
-                'h-4 w-4 border-gray-300 text-teal-600 focus:ring-teal-500',
-              )}
+              name={registration?.name ?? id}
+              {...registration}
+              className="h-4 w-4 border-border-default text-green-200 focus:ring-green-200"
             />
             <span className="text-sm text-gray-700">{option.label}</span>
           </label>
@@ -48,7 +51,7 @@ export function RadioGroup({
       </div>
 
       {error && (
-        <Typography variant="m" className="text-danger-main mt-1">
+        <Typography variant="c" className="text-red-600">
           {error.message?.toString()}
         </Typography>
       )}

@@ -25,7 +25,7 @@ const PopoverSandbox = () => {
       >
         <Popover>
           <PopoverTrigger asChild>
-            <Button variant="outlined">What's this?</Button>
+            <Button variant="blue">What&apos;s this?</Button>
           </PopoverTrigger>
           <PopoverContent className="w-80">
             <div className="grid gap-4">
@@ -47,7 +47,7 @@ const PopoverSandbox = () => {
       >
         <Popover>
           <PopoverTrigger asChild>
-            <Button variant="primary">Quick Settings</Button>
+            <Button variant="green">Quick Settings</Button>
           </PopoverTrigger>
           <PopoverContent className="w-80">
             <div className="grid gap-4">

@@ -37,7 +37,7 @@ const DialogSandbox = () => {
       >
         <Dialog>
           <DialogTrigger asChild>
-            <Button variant="outlined">Open Basic Dialog</Button>
+            <Button variant="blue">Open Basic Dialog</Button>
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
@@ -47,26 +47,21 @@ const DialogSandbox = () => {
               </DialogDescription>
             </DialogHeader>
             <div className="py-4">
-              <Typography variant="m">
+              <Typography variant="bs">
                 Dialog content goes here. You can put any content inside the
                 dialog.
               </Typography>
             </div>
             <DialogFooter>
-              <Button variant="outlined">Cancel</Button>
-              <Button variant="primary">Confirm</Button>
+              <Button variant="brown">Cancel</Button>
+              <Button variant="green">Confirm</Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>
 
         <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
           <DialogTrigger asChild>
-            <Button
-              variant="primary"
-              className="bg-danger-main hover:bg-danger-hover"
-            >
-              Delete Item
-            </Button>
+            <Button variant="brown">Delete Item</Button>
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
@@ -79,20 +74,19 @@ const DialogSandbox = () => {
               </DialogDescription>
             </DialogHeader>
             <div className="py-4">
-              <Typography variant="m" className="text-gray-700">
+              <Typography variant="bs" className="text-gray-700">
                 This will permanently delete the item and all associated data.
               </Typography>
             </div>
             <DialogFooter>
               <Button
-                variant="outlined"
+                variant="purple"
                 onClick={() => setDeleteDialogOpen(false)}
               >
                 Cancel
               </Button>
               <Button
-                variant="primary"
-                className="bg-danger-main hover:bg-danger-hover"
+                variant="brown"
                 onClick={() => {
                   setDeleteDialogOpen(false);
                   toast.error('Item deleted successfully');
@@ -111,7 +105,7 @@ const DialogSandbox = () => {
       >
         <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
           <DialogTrigger asChild>
-            <Button variant="primary" leftIcon={Plus}>
+            <Button variant="green" leftIcon={Plus}>
               Add New User
             </Button>
           </DialogTrigger>
@@ -155,11 +149,11 @@ const DialogSandbox = () => {
             </div>
 
             <DialogFooter>
-              <Button variant="outlined" onClick={() => setDialogOpen(false)}>
+              <Button variant="purple" onClick={() => setDialogOpen(false)}>
                 Cancel
               </Button>
               <Button
-                variant="primary"
+                variant="green"
                 onClick={() => {
                   setDialogOpen(false);
                   toast.success('User created successfully');

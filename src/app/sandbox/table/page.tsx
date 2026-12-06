@@ -81,7 +81,7 @@ const TableSandbox = () => {
                 <TableCell>{item.email}</TableCell>
                 <TableCell>
                   <Badge
-                    variant={item.status === 'Active' ? 'primary' : 'outlined'}
+                    variant={item.status === 'Active' ? 'green' : 'neutral'}
                   >
                     {item.status}
                   </Badge>
@@ -89,15 +89,10 @@ const TableSandbox = () => {
                 <TableCell>{item.role}</TableCell>
                 <TableCell className="text-right">
                   <div className="flex justify-end gap-2">
-                    <Button variant="outlined" size="sm" leftIcon={Edit}>
+                    <Button variant="blue" size="sm" leftIcon={Edit}>
                       Edit
                     </Button>
-                    <Button
-                      variant="outlined"
-                      size="sm"
-                      leftIcon={Trash2}
-                      className="text-danger-main border-danger-main hover:bg-danger-surface"
-                    >
+                    <Button variant="brown" size="sm" leftIcon={Trash2}>
                       Delete
                     </Button>
                   </div>
@@ -167,10 +162,10 @@ const TableSandbox = () => {
                   <Badge
                     variant={
                       item.stock > 50
-                        ? 'primary'
+                        ? 'green'
                         : item.stock > 10
-                          ? 'alternative'
-                          : 'outlined'
+                          ? 'yellow'
+                          : 'neutral'
                     }
                   >
                     {item.stock} in stock

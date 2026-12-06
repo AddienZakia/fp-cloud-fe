@@ -9,9 +9,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { cn } from '@/lib/utils';
-import { SelectInputProps } from '@/types/components/SelectInput';
-import { Controller, get, useFormContext } from 'react-hook-form';
+import { cn, getFieldErrorMessage } from '@/lib/utils';
+import type { SelectInputProps } from '@/types/components/SelectInput';
+import * as React from 'react';
+import { Controller, useFormContext } from 'react-hook-form';
 import Typography from '../Typography';
 
 function SelectInput({
@@ -25,81 +26,115 @@ function SelectInput({
   className,
   required,
   groupLabel,
+  size = 'lg',
+  value,
+  defaultValue,
+  onChange,
 }: SelectInputProps) {
-  const {
-    control,
-    formState: { errors },
-  } = useFormContext();
+  const formContext = useFormContext();
+  const [localValue, setLocalValue] = React.useState(defaultValue ?? '');
 
-  const error = get(errors, id);
+  const formErrorMessage = getFieldErrorMessage(
+    formContext?.formState.errors,
+    id,
+  );
+  const hasError = Boolean(formErrorMessage);
+
+  const renderSelect = (
+    currentValue: string | undefined,
+    handleValueChange: (val: string) => void,
+  ) => (
+    <Select
+      onValueChange={handleValueChange}
+      value={currentValue}
+      disabled={disabled}
+    >
+      <SelectTrigger
+        id={id}
+        className={cn(
+          'font-Lora h-auto w-full rounded-lg border border-border-default bg-surface-card text-base text-gray-900 data-placeholder:text-gray-400 focus:border-2 focus:border-black-100 focus:ring-0',
+          size === 'lg' ? 'px-6 py-5' : 'px-3 py-2',
+          Boolean(currentValue) && !hasError && 'border-2 border-black-200',
+          hasError && 'border-2 border-red-500',
+          className,
+        )}
+      >
+        <SelectValue placeholder={placeholder} />
+      </SelectTrigger>
+      <SelectContent className="rounded-md border border-border-subtle bg-surface-card shadow-lg">
+        {groupLabel ? (
+          <SelectGroup>
+            <SelectLabel className="font-Lora text-gray-500">
+              {groupLabel}
+            </SelectLabel>
+            {options.map((option) => (
+              <SelectItem
+                key={option.value}
+                value={option.value}
+                className="font-Lora cursor-pointer"
+              >
+                {option.label}
+              </SelectItem>
+            ))}
+          </SelectGroup>
+        ) : (
+          options.map((option) => (
+            <SelectItem
+              key={option.value}
+              value={option.value}
+              className="font-Lora cursor-pointer"
+            >
+              {option.label}
+            </SelectItem>
+          ))
+        )}
+      </SelectContent>
+    </Select>
+  );
 
   return (
-    <div className="w-full">
-      {/* Label */}
+    <div className="w-full space-y-2">
       {label && (
-        <div className="mb-2">
-          <Typography variant="m" className={cn(error && 'text-danger-main')}>
+        <label htmlFor={id} className="block">
+          <Typography
+            as="span"
+            variant="bs"
+            weight="semibold"
+            className={cn('text-gray-800', hasError && 'text-red-600')}
+          >
             {label}
-            {required && <span className="text-danger-main">*</span>}
+            {required && <span className="ml-1 text-red-500">*</span>}
           </Typography>
-        </div>
+        </label>
       )}
 
-      {/* Select field */}
-      <Controller
-        name={id}
-        control={control}
-        rules={validation}
-        render={({ field }) => (
-          <Select
-            onValueChange={field.onChange}
-            value={field.value}
-            disabled={disabled}
-          >
-            <SelectTrigger
-              className={cn(
-                'w-full',
-                error && 'border-destructive ring-destructive/20 ring-2',
-                className,
-              )}
-            >
-              <SelectValue placeholder={placeholder} />
-            </SelectTrigger>
-            <SelectContent>
-              {groupLabel ? (
-                <SelectGroup>
-                  <SelectLabel>{groupLabel}</SelectLabel>
-                  {options.map((option) => (
-                    <SelectItem key={option.value} value={option.value}>
-                      {option.label}
-                    </SelectItem>
-                  ))}
-                </SelectGroup>
-              ) : (
-                options.map((option) => (
-                  <SelectItem key={option.value} value={option.value}>
-                    {option.label}
-                  </SelectItem>
-                ))
-              )}
-            </SelectContent>
-          </Select>
-        )}
-      />
+      {formContext ? (
+        <Controller
+          name={id}
+          control={formContext.control}
+          defaultValue={defaultValue}
+          rules={validation}
+          render={({ field }) =>
+            renderSelect(field.value, (val) => {
+              field.onChange(val);
+              onChange?.(val);
+            })
+          }
+        />
+      ) : (
+        renderSelect(value ?? localValue, (val) => {
+          setLocalValue(val);
+          onChange?.(val);
+        })
+      )}
 
-      {/* Helper text */}
-      {(helperText || error) && (
-        <div className="mt-1">
-          <Typography
-            variant="m"
-            className={cn(
-              'text-sm',
-              error ? 'text-danger-main' : 'text-neutral-70',
-            )}
-          >
-            {error ? error.message : helperText}
-          </Typography>
-        </div>
+      {(helperText || formErrorMessage) && (
+        <Typography
+          variant="c"
+          className={cn(hasError ? 'text-red-600' : 'text-gray-500')}
+        >
+          {formErrorMessage || helperText}
+        </Typography>
       )}
     </div>
   );

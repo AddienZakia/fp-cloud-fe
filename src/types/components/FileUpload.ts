@@ -1,4 +1,4 @@
-import { RegisterOptions } from 'react-hook-form';
+import type { RegisterOptions } from 'react-hook-form';
 
 export interface FileUploadProps
   extends Omit<React.ComponentProps<'input'>, 'type'> {
@@ -8,6 +8,8 @@ export interface FileUploadProps
   helperText?: string;
   accept?: string;
   maxSize?: number;
-  variant?: 'default' | 'avatar';
+  variant?: 'default' | 'avatar' | 'box';
+  theme?: 'omits' | 'mission';
   showPreview?: boolean;
+  labelClassName?: string;
 }

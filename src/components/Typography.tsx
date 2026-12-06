@@ -1,40 +1,59 @@
 import { cn } from '@/lib/utils';
-import { TypographyProps } from '@/types/components/Typography';
+import type { TypographyProps } from '@/types/components/Typography';
 import * as React from 'react';
 
-export default function Typography<T extends React.ElementType>({
+const fontClassMap = {
+  Lora: 'font-Lora',
+  Cinzel: 'font-Cinzel',
+  CinzelDecorative: 'font-CinzelDecorative',
+  OZWizard: 'font-OZWizard',
+} as const;
+
+const weightClassMap = {
+  regular: 'font-normal',
+  medium: 'font-medium',
+  semibold: 'font-semibold',
+  bold: 'font-bold',
+  black: 'font-black',
+  Cowardly_Lion: 'font-normal',
+  Scarecrow: 'font-bold',
+  Tin_Woodman: 'font-black',
+} as const;
+
+const variantClassMap = {
+  h1: 'text-[36px] leading-[44px] md:text-[80px] md:leading-[96px]',
+  h2: 'text-[32px] leading-[40px] md:text-[72px] md:leading-[90px]',
+  h3: 'text-[36px] leading-[44px] md:text-[60px] md:leading-[80px]',
+  h4: 'text-[24px] leading-[32px] md:text-[48px] md:leading-[60px]',
+  h5: 'text-[24px] leading-[28px] md:text-[32px] md:leading-[36px]',
+  h6: 'text-[20px] leading-[24px] md:text-[28px] md:leading-[32px]',
+  t: 'text-[18px] leading-[22px] md:text-[20px] md:leading-[24px]',
+  p: 'text-[16px] leading-[24px] md:text-[18px] md:leading-[24px]',
+  b: 'text-[14px] leading-[20px] md:text-[16px] md:leading-[24px]',
+  bs: 'text-[14px] leading-[24px]',
+  c: 'text-[12px] leading-[18px]',
+} as const;
+
+export default function Typography<T extends React.ElementType = 'p'>({
   as,
   id,
   children,
   weight = 'regular',
+  font = 'Lora',
+  variant = 'p',
   className,
-  variant = 'l',
   ...props
 }: TypographyProps<T> &
   Omit<React.ComponentProps<T>, keyof TypographyProps<T>>) {
-  const Component = as || 'div';
+  const Component = as || 'p';
+
   return (
     <Component
       id={id}
       className={cn(
-        'font-nunitoSans text-black',
-        // *=============== Font Type ==================
-        {
-          regular: 'font-normal',
-          bold: 'font-bold',
-        }[weight],
-        // *=============== Font Variants ==================
-        {
-          d: 'max-md:text-[32px] max-md:leading-11 md:text-[48px] md:leading-16',
-          hl: 'max-md:text-[24px] max-md:leading-9 md:text-[32px] md:leading-11',
-          hm: 'max-md:text-[20px] max-md:leading-8 md:text-[24px] md:leading-9',
-          hs: 'max-md:text-[16px] max-md:leading-7 md:text-[20px] md:leading-8',
-          xl: 'max-md:text-[16px] max-md:leading-6 md:text-[18px] md:leading-7',
-          l: 'max-md:text-[14px] max-md:leading-6 md:text-[16px] md:leading-7',
-          m: 'max-md:text-[12px] max-md:leading-5 md:text-[14px] md:leading-6',
-          s: 'max-md:text-[10px] max-md:leading-4 md:text-[12px] md:leading-5',
-          xs: 'max-md:text-[10px] max-md:leading-4',
-        }[variant],
+        fontClassMap[font],
+        weightClassMap[weight],
+        variantClassMap[variant],
         className,
       )}
       {...props}

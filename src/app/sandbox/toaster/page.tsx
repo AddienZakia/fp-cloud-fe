@@ -21,35 +21,35 @@ const ToasterDemo = () => {
         description="Trigger berbagai jenis toast notifications"
       >
         <Button
-          variant="primary"
+          variant="green"
           onClick={() => toast.success('Operation completed successfully!')}
         >
           Success Toast
         </Button>
 
         <Button
-          variant="alternative"
+          variant="blue"
           onClick={() => toast.info('Here is some information for you.')}
         >
           Info Toast
         </Button>
 
         <Button
-          variant="outlined"
+          variant="yellow"
           onClick={() => toast.warning('This action requires your attention.')}
         >
           Warning Toast
         </Button>
 
         <Button
-          className="bg-danger-main hover:bg-danger-hover"
+          variant="brown"
           onClick={() => toast.error('Something went wrong!')}
         >
           Error Toast
         </Button>
 
         <Button
-          variant="primary"
+          variant="purple"
           onClick={() => {
             toast.loading('Processing your request...', {
               duration: 3000,
@@ -65,7 +65,7 @@ const ToasterDemo = () => {
         description="Toast dengan action buttons"
       >
         <Button
-          variant="primary"
+          variant="green"
           onClick={() =>
             toast('Document has been deleted.', {
               action: {
@@ -79,7 +79,7 @@ const ToasterDemo = () => {
         </Button>
 
         <Button
-          variant="alternative"
+          variant="yellow"
           onClick={() =>
             toast.message('New message received', {
               description: 'You have a new message from John Doe',

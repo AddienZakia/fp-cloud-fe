@@ -1,4 +1,4 @@
-import { RegisterOptions } from 'react-hook-form';
+import type { RegisterOptions } from 'react-hook-form';
 
 export interface SelectOption {
   value: string;
@@ -16,4 +16,8 @@ export interface SelectInputProps {
   className?: string;
   required?: boolean;
   groupLabel?: string;
+  size?: 'sm' | 'lg';
+  value?: string;
+  defaultValue?: string;
+  onChange?: (value: string) => void;
 }

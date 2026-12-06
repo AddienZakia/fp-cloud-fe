@@ -42,7 +42,7 @@ const DropdownMenuSandbox = () => {
       >
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="outlined" rightIcon={ChevronDown}>
+            <Button variant="blue" rightIcon={ChevronDown}>
               Options
             </Button>
           </DropdownMenuTrigger>
@@ -75,7 +75,7 @@ const DropdownMenuSandbox = () => {
       >
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="outlined" rightIcon={ChevronDown}>
+            <Button variant="blue" rightIcon={ChevronDown}>
               Notifications
             </Button>
           </DropdownMenuTrigger>
@@ -119,7 +119,7 @@ const DropdownMenuSandbox = () => {
       >
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="outlined" rightIcon={ChevronDown}>
+            <Button variant="blue" rightIcon={ChevronDown}>
               Priority: {radioValue}
             </Button>
           </DropdownMenuTrigger>

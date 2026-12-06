@@ -1,8 +1,9 @@
 'use client';
 
-import { cn } from '@/lib/utils';
+import { cn, getFieldErrorMessage } from '@/lib/utils';
+import { Eye, EyeOff } from 'lucide-react';
 import * as React from 'react';
-import { RegisterOptions, get, useFormContext } from 'react-hook-form';
+import { type RegisterOptions, useFormContext } from 'react-hook-form';
 import Typography from '../Typography';
 
 export interface InputProps extends React.ComponentProps<'input'> {
@@ -12,6 +13,12 @@ export interface InputProps extends React.ComponentProps<'input'> {
   helperText?: string;
   showCharCount?: boolean;
   maxChars?: number;
+  sizes?: 'sm' | 'lg';
+  prefix?: string;
+  suffix?: string;
+  leftIcon?: React.ElementType;
+  rightIcon?: React.ElementType;
+  labelClassName?: string;
 }
 
 function Input({
@@ -21,69 +28,149 @@ function Input({
   helperText,
   showCharCount = false,
   maxChars,
+  sizes = 'lg',
+  prefix,
+  suffix,
+  leftIcon: LeftIcon,
+  rightIcon: RightIcon,
+  labelClassName,
   className,
   disabled,
+  readOnly,
+  type = 'text',
+  onChange,
   ...props
 }: InputProps) {
-  const {
-    register,
-    formState: { errors },
-    watch,
-  } = useFormContext();
+  const formContext = useFormContext();
+  const [showPassword, setShowPassword] = React.useState(false);
+  const [localValue, setLocalValue] = React.useState(
+    String(props.defaultValue ?? props.value ?? ''),
+  );
 
-  const error = get(errors, id);
+  const formErrorMessage = getFieldErrorMessage(
+    formContext?.formState.errors,
+    id,
+  );
+  const watchedValue = formContext ? formContext.watch(id) : undefined;
+  const currentValue =
+    watchedValue !== undefined ? String(watchedValue ?? '') : localValue;
 
-  const value = watch(id) || '';
-  const isError = maxChars !== undefined && value.length > maxChars;
+  const hasValue = currentValue.length > 0;
+  const isOverMax = maxChars !== undefined && currentValue.length > maxChars;
+  const hasError = Boolean(formErrorMessage) || isOverMax;
+
+  const registration = formContext
+    ? formContext.register(id, validation)
+    : null;
 
   return (
-    <div className="w-full">
+    <div className="w-full space-y-2">
       {label && (
-        <div className="mb-2">
-          <Typography variant="m" className={cn(isError && 'text-danger-main')}>
-            {label}
-            {props.required && <span className="text-danger-main">*</span>}
-          </Typography>
-        </div>
-      )}
-
-      <input
-        {...register(id, validation)}
-        type={props.type || 'text'}
-        disabled={disabled}
-        className={cn(
-          'file:text-foreground placeholder:text-muted-foreground selection:bg-primary selection:text-primary-foreground',
-          'border-input bg-background h-9 w-full min-w-0 rounded-md border px-3 py-2 text-base shadow-xs transition-[color,box-shadow,border] outline-none md:text-sm',
-          'focus:border-ring focus:ring-primary-focus focus:ring-2 focus:ring-offset-2',
-          'active:border-primary-main active:ring-primary-pressed active:ring-2',
-          'aria-invalid:border-destructive aria-invalid:ring-destructive/20 aria-invalid:ring-2',
-          'disabled:bg-muted disabled:text-muted-foreground disabled:border-input disabled:cursor-not-allowed',
-          isError && 'border-red-500 focus:ring-red-500',
-          error && 'border-red-500 focus:ring-red-500',
-          className,
-        )}
-        {...props}
-      />
-
-      {(helperText || showCharCount || error) && (
-        <div className="mt-1 flex items-center justify-between text-sm">
+        <label htmlFor={id} className="block">
           <Typography
-            variant="m"
+            as="span"
+            variant="bs"
+            weight="semibold"
             className={cn(
-              isError || error ? 'text-danger-main' : 'text-neutral-70',
+              'text-gray-800',
+              hasError && 'text-red-600',
+              labelClassName,
             )}
           >
-            {error?.message?.toString() || helperText}
+            {label}
+            {props.required && <span className="ml-1 text-red-500">*</span>}
           </Typography>
-          {showCharCount && maxChars && (
-            <Typography
-              variant="m"
-              className={cn(
-                'text-xs',
-                isError ? 'text-danger-main' : 'text-neutral-70',
-              )}
+        </label>
+      )}
+
+      <div className="relative flex w-full items-stretch">
+        {prefix && (
+          <span className="flex items-center rounded-l-md border border-r-0 border-border-default bg-surface-soft px-3 text-sm text-gray-600">
+            {prefix}
+          </span>
+        )}
+
+        <div className="relative w-full">
+          {LeftIcon && (
+            <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-gray-500">
+              <LeftIcon className="size-4" />
+            </div>
+          )}
+
+          <input
+            {...registration}
+            id={id}
+            name={registration?.name ?? id}
+            type={
+              type === 'password' ? (showPassword ? 'text' : 'password') : type
+            }
+            disabled={disabled}
+            readOnly={readOnly}
+            onChange={(e) => {
+              setLocalValue(e.target.value);
+              registration?.onChange(e);
+              onChange?.(e);
+            }}
+            className={cn(
+              'font-Lora w-full rounded-md border border-border-default bg-surface-card text-base text-gray-900 placeholder:text-gray-400 transition-colors outline-none',
+              sizes === 'lg' ? 'px-6 py-3' : 'px-3 py-2',
+              LeftIcon && 'pl-9',
+              (RightIcon || type === 'password') && 'pr-9',
+              prefix && 'rounded-l-none',
+              suffix && 'rounded-r-none',
+              (disabled || readOnly) &&
+                'cursor-not-allowed bg-surface-field text-gray-400',
+              'focus:border-2 focus:border-black-100',
+              hasValue && !hasError && 'border-2 border-black-200',
+              hasError && 'border-2 border-red-500 focus:border-red-500',
+              className,
+            )}
+            {...props}
+          />
+
+          {RightIcon && type !== 'password' && (
+            <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-gray-500">
+              <RightIcon className="size-4" />
+            </div>
+          )}
+
+          {type === 'password' && (
+            <button
+              type="button"
+              onClick={() => setShowPassword((prev) => !prev)}
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              className="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-500 hover:text-gray-700"
             >
-              {value.length} / {maxChars}
+              {showPassword ? (
+                <Eye className="size-4" />
+              ) : (
+                <EyeOff className="size-4" />
+              )}
+            </button>
+          )}
+        </div>
+
+        {suffix && (
+          <span className="flex items-center rounded-r-md border border-l-0 border-border-default bg-surface-soft px-3 text-sm text-gray-600">
+            {suffix}
+          </span>
+        )}
+      </div>
+
+      {(helperText || showCharCount || formErrorMessage) && (
+        <div className="flex items-center justify-between gap-2">
+          <Typography
+            variant="c"
+            className={cn(hasError ? 'text-red-600' : 'text-gray-500')}
+          >
+            {formErrorMessage || helperText}
+          </Typography>
+          {showCharCount && maxChars !== undefined && (
+            <Typography
+              variant="c"
+              className={cn(isOverMax ? 'text-red-600' : 'text-gray-500')}
+            >
+              {currentValue.length} / {maxChars}
             </Typography>
           )}
         </div>

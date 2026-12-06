@@ -1,233 +1,292 @@
 'use client';
 
-import { cn } from '@/lib/utils';
-import { FileUploadProps } from '@/types/components/FileUpload';
+import { cn, getFieldErrorMessage } from '@/lib/utils';
+import type { FileUploadProps } from '@/types/components/FileUpload';
 import { Camera, Upload, X } from 'lucide-react';
 import * as React from 'react';
-import { get, useFormContext } from 'react-hook-form';
+import { useFormContext } from 'react-hook-form';
 import Typography from '../Typography';
+
+const DEFAULT_HELPER_TEXT =
+  'Ukuran file maksimal 3 MB dengan format JPG, JPEG, atau PNG.';
+const MAX_FILE_SIZE_BYTES = 3 * 1024 * 1024;
 
 function FileUpload({
   id,
   validation,
   label,
-  helperText,
-  accept = 'image/*',
-  maxSize = 5000000, // 5MB default
+  helperText = DEFAULT_HELPER_TEXT,
+  accept = '.png,.jpeg,.jpg',
+  maxSize = MAX_FILE_SIZE_BYTES,
   variant = 'default',
+  theme = 'omits',
   showPreview = true,
   className,
+  labelClassName,
   disabled,
+  placeholder = 'Upload disini',
   ...props
 }: FileUploadProps) {
-  const {
-    register,
-    formState: { errors },
-    setValue,
-  } = useFormContext();
+  const formContext = useFormContext();
+  const formErrorMessage = getFieldErrorMessage(
+    formContext?.formState.errors,
+    id,
+  );
 
-  const error = get(errors, id);
-
+  const [uploadStatus, setUploadStatus] = React.useState<
+    'success' | 'error' | null
+  >(null);
+  const [fileName, setFileName] = React.useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
   const [preview, setPreview] = React.useState<string | null>(null);
   const fileInputRef = React.useRef<HTMLInputElement>(null);
 
-  // Handle file change
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
+  const registration = formContext
+    ? formContext.register(id, validation)
+    : null;
 
-    if (file) {
-      if (file.size > maxSize) {
-        setValue(id, null);
-        setPreview(null);
-        return;
-      }
-
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setPreview(reader.result as string);
-        setValue(id, reader.result as string);
-      };
-      reader.readAsDataURL(file);
-    }
-  };
-
-  // Remove file
-  const handleRemove = (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setValue(id, null);
+  const resetFile = (e?: React.MouseEvent) => {
+    e?.preventDefault();
+    e?.stopPropagation();
+    setUploadStatus(null);
+    setFileName(null);
+    setErrorMessage(null);
     setPreview(null);
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
     }
+    formContext?.setValue(id, null);
   };
 
-  // Trigger file input
-  const handleClick = () => {
-    fileInputRef.current?.click();
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) {
+      resetFile();
+      return;
+    }
+
+    if (file.size > maxSize) {
+      setUploadStatus('error');
+      setFileName(null);
+      setPreview(null);
+      setErrorMessage(
+        `Ukuran file maksimal ${(maxSize / 1048576).toFixed(0)} MB.`,
+      );
+      formContext?.setValue(id, null);
+      return;
+    }
+
+    setUploadStatus('success');
+    setFileName(file.name);
+    setErrorMessage(null);
+    formContext?.setValue(id, file);
+
+    if (file.type.startsWith('image/') && showPreview) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setPreview(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    } else {
+      setPreview(null);
+    }
   };
 
-  // Avatar variant
+  const hasError = Boolean(formErrorMessage) || uploadStatus === 'error';
+
   if (variant === 'avatar') {
     return (
-      <div className="w-full">
+      <div className="w-full space-y-2">
         {label && (
-          <div className="mb-3">
-            <Typography variant="m" className="text-gray-700">
+          <label htmlFor={id} className="block">
+            <Typography
+              as="span"
+              variant="bs"
+              weight="semibold"
+              className={cn(
+                'text-gray-800',
+                hasError && 'text-red-600',
+                labelClassName,
+              )}
+            >
               {label}
-              {props.required && <span className="text-danger-main">*</span>}
+              {props.required && <span className="ml-1 text-red-500">*</span>}
             </Typography>
-          </div>
+          </label>
         )}
 
-        <div className="flex flex-col items-start">
-          <div className="relative">
-            <div
-              className={cn(
-                'flex h-32 w-32 items-center justify-center overflow-hidden rounded-full bg-gray-200',
-                !disabled && 'cursor-pointer hover:bg-gray-300',
-                error && 'ring-2 ring-red-500',
-                disabled && 'cursor-not-allowed opacity-50',
-              )}
-              onClick={!disabled ? handleClick : undefined}
-            >
-              {preview ? (
-                <>
-                  <img
-                    src={preview}
-                    alt="Preview"
-                    className="h-full w-full object-cover"
-                  />
-                  {!disabled && (
-                    <button
-                      type="button"
-                      onClick={handleRemove}
-                      className="absolute top-1 right-1 rounded-full bg-red-500 p-1 text-white transition-colors hover:bg-red-600"
-                    >
-                      <X size={16} />
-                    </button>
-                  )}
-                </>
-              ) : (
-                <Camera size={40} className="text-gray-400" />
-              )}
-            </div>
-          </div>
-
-          <label
+        <div className="flex flex-col items-start gap-3">
+          <button
+            type="button"
+            disabled={disabled}
+            onClick={() => !disabled && fileInputRef.current?.click()}
             className={cn(
-              'mt-4 flex cursor-pointer items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50',
-              disabled && 'cursor-not-allowed opacity-50 hover:bg-white',
+              'relative flex h-28 w-28 items-center justify-center overflow-hidden rounded-full border border-border-default bg-surface-field transition-colors',
+              !disabled && 'cursor-pointer hover:bg-gray-200',
+              hasError && 'border-2 border-red-500',
+              disabled && 'cursor-not-allowed opacity-50',
             )}
           >
-            <Camera size={16} />
-            {preview ? 'Change Picture' : 'Take a Picture'}
-            <input
-              {...register(id, validation)}
-              ref={fileInputRef}
-              type="file"
-              accept={accept}
-              className="hidden"
-              onChange={handleFileChange}
+            {preview ? (
+              <img
+                src={preview}
+                alt="Preview"
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <Camera className="size-8 text-gray-400" />
+            )}
+          </button>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
               disabled={disabled}
-              {...props}
-            />
-          </label>
+              onClick={() => !disabled && fileInputRef.current?.click()}
+              className="font-Lora inline-flex cursor-pointer items-center gap-2 rounded-md border border-border-default bg-surface-card px-4 py-2 text-sm text-gray-700 hover:bg-surface-soft disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <Upload className="size-4" />
+              {fileName ?? placeholder}
+            </button>
+            {fileName && !disabled && (
+              <button
+                type="button"
+                onClick={resetFile}
+                aria-label="Hapus file"
+                className="rounded-md border border-border-default p-2 text-gray-500 hover:bg-surface-soft"
+              >
+                <X className="size-4" />
+              </button>
+            )}
+          </div>
+
+          <input
+            {...registration}
+            ref={fileInputRef}
+            id={id}
+            name={registration?.name ?? id}
+            type="file"
+            accept={accept}
+            disabled={disabled}
+            onChange={handleFileChange}
+            className="hidden"
+            {...props}
+          />
         </div>
 
-        {(helperText || error) && (
-          <div className="mt-2">
-            <Typography
-              variant="m"
-              className={cn(error ? 'text-danger-main' : 'text-neutral-70')}
-            >
-              {error?.message?.toString() || helperText}
-            </Typography>
-          </div>
+        {(errorMessage || formErrorMessage || helperText) && (
+          <Typography
+            variant="c"
+            className={cn(
+              errorMessage || formErrorMessage
+                ? 'text-red-600'
+                : 'text-gray-500',
+            )}
+          >
+            {errorMessage || formErrorMessage || helperText}
+          </Typography>
         )}
       </div>
     );
   }
 
-  // Default box variant
   return (
-    <div className="w-full">
+    <div className="w-full space-y-2">
       {label && (
-        <div className="mb-2">
-          <Typography variant="m" className="text-gray-700">
+        <label htmlFor={id} className="block">
+          <Typography
+            as="span"
+            variant="bs"
+            weight="semibold"
+            className={cn(
+              'text-gray-800',
+              hasError && 'text-red-600',
+              labelClassName,
+            )}
+          >
             {label}
-            {props.required && <span className="text-danger-main">*</span>}
+            {props.required && <span className="ml-1 text-red-500">*</span>}
           </Typography>
-        </div>
+        </label>
       )}
 
       <div
-        onClick={!disabled ? handleClick : undefined}
         className={cn(
-          'relative flex min-h-[200px] cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-300 bg-gray-50 transition-colors hover:border-gray-400 hover:bg-gray-100',
-          error && 'border-red-500 hover:border-red-600',
-          disabled &&
-            'cursor-not-allowed opacity-50 hover:border-gray-300 hover:bg-gray-50',
+          'relative flex min-h-[46px] w-full items-center justify-between rounded-md border border-border-default px-5 py-3 text-sm transition-colors',
+          uploadStatus === 'success'
+            ? theme === 'omits'
+              ? 'border-green-200 bg-green-200 text-neutral-main'
+              : 'border-blue-300 bg-blue-300 text-neutral-main'
+            : hasError
+              ? 'border-additions-brown-100 bg-additions-brown-100 text-neutral-main'
+              : 'bg-surface-card text-gray-600',
+          disabled && 'cursor-not-allowed opacity-60',
           className,
         )}
       >
-        {preview && showPreview ? (
-          <div className="relative h-full w-full">
-            <img
-              src={preview}
-              alt="Preview"
-              className="h-full w-full rounded-lg object-cover"
-            />
-            {!disabled && (
-              <button
-                type="button"
-                onClick={handleRemove}
-                className="absolute top-2 right-2 rounded-full bg-red-500 p-2 text-white transition-colors hover:bg-red-600"
-              >
-                <X size={20} />
-              </button>
-            )}
-          </div>
-        ) : (
-          <div className="flex flex-col items-center justify-center gap-3 p-6 text-center">
-            <div className="rounded-full bg-gray-200 p-4">
-              <Upload size={32} className="text-gray-500" />
-            </div>
-            <div>
-              <Typography variant="m" className="font-medium text-gray-700">
-                Click to upload or drag and drop
-              </Typography>
-              <Typography variant="s" className="mt-1 text-gray-500">
-                {accept.includes('image')
-                  ? 'PNG, JPG, JPEG or WEBP'
-                  : 'Any file'}{' '}
-                (max. {(maxSize / 1000000).toFixed(0)}MB)
-              </Typography>
-            </div>
-          </div>
-        )}
-
         <input
-          {...register(id, validation)}
+          {...registration}
           ref={fileInputRef}
+          id={id}
+          name={registration?.name ?? id}
           type="file"
           accept={accept}
-          className="hidden"
-          onChange={handleFileChange}
           disabled={disabled}
+          onChange={handleFileChange}
+          className="absolute inset-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
+          aria-describedby={id}
           {...props}
         />
+
+        <span
+          className={cn(
+            'font-Lora pointer-events-none truncate pr-6 text-sm',
+            uploadStatus ? 'text-neutral-main' : 'text-gray-500',
+          )}
+        >
+          {fileName || placeholder}
+        </span>
+
+        <div className="relative z-10 flex items-center">
+          {uploadStatus && !disabled ? (
+            <button
+              type="button"
+              onClick={resetFile}
+              aria-label="Hapus file"
+              className="text-neutral-main hover:opacity-80"
+            >
+              <X className="size-4" />
+            </button>
+          ) : (
+            <Upload
+              className={cn(
+                'pointer-events-none size-4',
+                uploadStatus ? 'text-neutral-main' : 'text-black-300',
+              )}
+            />
+          )}
+        </div>
       </div>
 
-      {(helperText || error) && (
-        <div className="mt-2">
-          <Typography
-            variant="m"
-            className={cn(error ? 'text-danger-main' : 'text-neutral-70')}
-          >
-            {error?.message?.toString() || helperText}
-          </Typography>
+      {preview && showPreview && (
+        <div className="overflow-hidden rounded-md border border-border-subtle bg-surface-soft p-2">
+          <img
+            src={preview}
+            alt={fileName ?? 'Preview'}
+            className="max-h-40 w-auto rounded object-contain"
+          />
         </div>
+      )}
+
+      {(errorMessage || formErrorMessage || helperText) && (
+        <Typography
+          variant="c"
+          className={cn(
+            errorMessage || formErrorMessage ? 'text-red-600' : 'text-gray-500',
+          )}
+        >
+          {errorMessage || formErrorMessage || helperText}
+        </Typography>
       )}
     </div>
   );

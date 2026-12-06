@@ -5,22 +5,24 @@ import * as React from 'react';
 import { cn } from '@/lib/utils';
 
 const badgeVariants = cva(
-  'inline-flex items-center justify-center rounded-full border px-3 py-2 text-sm font-normal w-fit whitespace-nowrap shrink-0 [&>svg]:size-3 gap-1 [&>svg]:pointer-events-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive transition-[color,box-shadow] overflow-hidden',
+  'font-Lora inline-flex items-center justify-center rounded-xl border px-3 py-1 text-[12px] leading-[18px] font-medium w-fit whitespace-nowrap shrink-0 [&>svg]:size-3 gap-1 [&>svg]:pointer-events-none transition-colors overflow-hidden',
   {
     variants: {
       variant: {
-        primary:
-          'border-primary-main bg-primary-surface text-primary-main [a&]:hover:bg-primary-hover',
-        alternative:
-          'border-secondary-main bg-secondary-surface text-secondary-main [a&]:hover:bg-secondary-hover',
-        outlined:
-          'border-neutral-40 bg-transparent text-neutral-90 [a&]:hover:bg-neutral-10',
-        disabled:
-          'bg-neutral-30 border-neutral-40 cursor-not-allowed opacity-50 pointer-events-none',
+        yellow: 'border-yellow-300 bg-yellow-100 text-gray-900',
+        pink: 'border-pink-400 bg-pink-100 text-gray-900',
+        green: 'border-green-300 bg-green-200 text-neutral-main',
+        blue: 'border-blue-300 bg-blue-100 text-gray-900',
+        purple: 'border-purple-300 bg-purple-200 text-gray-900',
+        brown:
+          'border-additions-brown-200 bg-additions-brown-100 text-neutral-main',
+        success: 'border-green-600 bg-green-600 text-neutral-main',
+        danger: 'border-red-600 bg-red-600 text-neutral-main',
+        neutral: 'border-border-default bg-surface-field text-gray-700',
       },
     },
     defaultVariants: {
-      variant: 'primary',
+      variant: 'green',
     },
   },
 );
