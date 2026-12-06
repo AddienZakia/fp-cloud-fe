@@ -2,7 +2,7 @@
 
 FROM node:22-alpine AS base
 RUN apk add --no-cache libc6-compat
-RUN corepack enable
+RUN corepack enable && corepack prepare pnpm@10.26.0 --activate
 WORKDIR /app
 
 # Stage 1: Install dependencies
