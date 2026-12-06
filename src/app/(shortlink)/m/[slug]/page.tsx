@@ -1,11 +1,16 @@
-import Typography from '@/components/Typography';
+import type { Metadata } from 'next';
+import { ShortlinkRedirectView } from './components/ShortlinkRedirectView';
 
-export default function ShortlinkPage() {
-  return (
-    <main className="bg-gradient-shortlink flex min-h-screen items-center justify-center p-6">
-      <Typography as="h1" font="Cinzel" variant="h5" weight="bold">
-        Loading
-      </Typography>
-    </main>
-  );
+export const metadata: Metadata = {
+  title: 'Memuat Tautan | OMITS 19th',
+  description: 'Mengarahkan tautan pendek resmi OMITS 19th ke halaman tujuan.',
+};
+
+export default async function ShortlinkPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  return <ShortlinkRedirectView slug={slug} />;
 }

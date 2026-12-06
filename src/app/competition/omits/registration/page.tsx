@@ -1,17 +1,12 @@
-import Typography from '@/components/Typography';
+import type { Metadata } from 'next';
+import { OmitsRegistrationWizard } from './components/OmitsRegistrationWizard';
+
+export const metadata: Metadata = {
+  title: 'Pendaftaran OMITS 19th',
+  description:
+    'Formulir pendaftaran individu atau bundle lima orang kompetisi OMITS 19th.',
+};
 
 export default function OmitsRegistrationPage() {
-  return (
-    <main className="bg-gradient-omits flex min-h-screen items-center justify-center p-6">
-      <Typography
-        as="h1"
-        font="Cinzel"
-        variant="h5"
-        weight="bold"
-        className="text-neutral-main"
-      >
-        Registrasi OMITS
-      </Typography>
-    </main>
-  );
+  return <OmitsRegistrationWizard />;
 }
